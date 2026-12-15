@@ -1,0 +1,15 @@
+name: platelume
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - setuptools>=69
+  - wheel
+  - numpy>=1.24
+  - scipy>=1.10
+  - openpyxl>=3.1.2
+  - defusedxml>=0.7.1
+  - pytest>=8
+  - coverage>=7.10
+  - ruff>=0.12

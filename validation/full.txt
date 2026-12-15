@@ -1,0 +1,24 @@
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+...                                                                      [100%]
+============================= slowest 6 durations ==============================
+6.24s call     tests/test_batch.py::test_48_plates_from_six_files
+4.24s call     tests/test_browser.py::test_paired_interactions
+2.32s call     tests/test_pipeline.py::test_raw_reader_cli
+2.19s call     tests/test_pipeline.py::test_full_demo
+1.56s call     tests/test_browser.py::test_raw_interactions
+1.48s call     tests/test_pipeline.py::test_quadrants_replay
+147 passed in 26.94s
+Name                    Stmts   Miss Branch BrPart    Cover   Missing
+---------------------------------------------------------------------
+platelume/__init__.py       1      0      0      0  100.00%
+platelume/__main__.py       2      0      0      0  100.00%
+platelume/cli.py           69      0     16      0  100.00%
+platelume/demo.py          39      0     12      0  100.00%
+platelume/design.py       130      0     76      0  100.00%
+platelume/io.py           260      0    126      0  100.00%
+platelume/pipeline.py      57      0     10      0  100.00%
+platelume/profiles.py     130      0     50      0  100.00%
+platelume/qc.py           142      0     70      0  100.00%
+---------------------------------------------------------------------
+TOTAL                     830      0    360      0  100.00%

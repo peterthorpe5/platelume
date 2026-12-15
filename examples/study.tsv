@@ -1,0 +1,3 @@
+file	sheet	plate_id	assay	group	unit	pair	layout	cell_line	time_h	batch	repeat_type	plate_note
+synthetic_endpoint.xlsx	Microplate End point	SYNTH_1	hibit	Example	U1		layout.tsv	Test line	12.0		biological	
+synthetic_endpoint.xlsx	Microplate End point_1	SYNTH_2	hibit	Example	U2		layout.tsv	Test line	12.0		biological	

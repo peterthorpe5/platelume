@@ -1,0 +1,6 @@
+include README.md environment.yml START_HERE.sh
+recursive-include docs *.md
+recursive-include examples *.tsv *.xlsx
+recursive-include tests *.py
+recursive-include platelume/assets *.css *.js *.html
+global-exclude *.py[cod]

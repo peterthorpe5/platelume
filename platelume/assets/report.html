@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>PlateLume</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="33" height="33" viewBox="0 0 33 33" aria-hidden="true">
+<rect width="33" height="33" rx="9" fill="#105652"/>
+<circle cx="10.5" cy="10.5" r="4.2" fill="#95e5ce"/><circle cx="22.5" cy="10.5" r="4.2" fill="#e9b76c"/>
+<circle cx="10.5" cy="22.5" r="4.2" fill="#e7f6ec"/><circle cx="22.5" cy="22.5" r="4.2" fill="#52b4a9"/>
+</svg>PlateLume</div>
+<div class="spacer"></div><span id="release"></span><button id="export">Export wells ↓</button>
+</div></header>
+<div class="wrap">
+<div class="intro"><div><div class="eyebrow" id="studyKind"></div><h1 id="title"></h1>
+<div id="overview"></div></div><div id="platePick"><label for="plate">Acquisition</label>
+<select id="plate"></select></div></div>
+<nav id="tabs" aria-label="Report sections"></nav>
+<noscript>Open this local file in a browser with JavaScript enabled. The TSV results also work independently.</noscript>
+<main id="main"></main>
+<footer><span>PlateLume</span><span id="footer"></span></footer>
+</div>
+<div role="tooltip" id="tip" hidden></div>
+<script id="study" type="application/json">@@PAYLOAD@@</script>
+<script>@@JS@@</script></body></html>

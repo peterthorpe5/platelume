@@ -1,0 +1,7 @@
+defusedxml==0.7.1
+et_xmlfile==2.0.0
+numpy==2.5.5
+openpyxl==3.1.5
+pip==26.3
+platelume==0.1.0
+scipy==1.18.1

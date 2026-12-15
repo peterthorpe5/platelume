@@ -1,0 +1,385 @@
+well	role	compound	dose_um	source_plate	source_well	well_note
+A1	sample	A1	10.0	Test source	A1	
+A2	sample	A2	10.0	Test source	A2	
+A3	sample	A3	10.0	Test source	A3	
+A4	sample	A4	10.0	Test source	A4	
+A5	sample	A5	10.0	Test source	A5	
+A6	sample	A6	10.0	Test source	A6	
+A7	sample	A7	10.0	Test source	A7	
+A8	sample	A8	10.0	Test source	A8	
+A9	sample	A9	10.0	Test source	A9	
+A10	sample	A10	10.0	Test source	A10	
+A11	sample	A11	10.0	Test source	A11	
+A12	sample	A12	10.0	Test source	A12	
+A13	dmso	DMSO				
+A14	control	Example control	10.0			
+A15	control	Example control	5.0			
+A16	control	Example control	2.5			
+A17	control	Example control	1.25			
+A18	blank					
+A19	blank					
+A20	blank					
+A21	blank					
+A22	blank					
+A23	blank					
+A24	blank					
+B1	sample	B1	10.0	Test source	B1	
+B2	sample	B2	10.0	Test source	B2	
+B3	sample	B3	10.0	Test source	B3	
+B4	sample	B4	10.0	Test source	B4	
+B5	sample	B5	10.0	Test source	B5	
+B6	sample	B6	10.0	Test source	B6	
+B7	sample	B7	10.0	Test source	B7	
+B8	sample	B8	10.0	Test source	B8	
+B9	sample	B9	10.0	Test source	B9	
+B10	sample	B10	10.0	Test source	B10	
+B11	sample	B11	10.0	Test source	B11	
+B12	sample	B12	10.0	Test source	B12	
+B13	dmso	DMSO				
+B14	control	Example control	10.0			
+B15	control	Example control	5.0			
+B16	control	Example control	2.5			
+B17	control	Example control	1.25			
+B18	blank					
+B19	blank					
+B20	blank					
+B21	blank					
+B22	blank					
+B23	blank					
+B24	blank					
+C1	sample	C1	10.0	Test source	C1	
+C2	sample	C2	10.0	Test source	C2	
+C3	sample	C3	10.0	Test source	C3	
+C4	sample	C4	10.0	Test source	C4	
+C5	sample	C5	10.0	Test source	C5	
+C6	sample	C6	10.0	Test source	C6	
+C7	sample	C7	10.0	Test source	C7	
+C8	sample	C8	10.0	Test source	C8	
+C9	sample	C9	10.0	Test source	C9	
+C10	sample	C10	10.0	Test source	C10	
+C11	sample	C11	10.0	Test source	C11	
+C12	sample	C12	10.0	Test source	C12	
+C13	dmso	DMSO				
+C14	control	Example control	10.0			
+C15	control	Example control	5.0			
+C16	control	Example control	2.5			
+C17	control	Example control	1.25			
+C18	blank					
+C19	blank					
+C20	blank					
+C21	blank					
+C22	blank					
+C23	blank					
+C24	blank					
+D1	sample	D1	10.0	Test source	D1	
+D2	sample	D2	10.0	Test source	D2	
+D3	sample	D3	10.0	Test source	D3	
+D4	sample	D4	10.0	Test source	D4	
+D5	sample	D5	10.0	Test source	D5	
+D6	sample	D6	10.0	Test source	D6	
+D7	sample	D7	10.0	Test source	D7	
+D8	sample	D8	10.0	Test source	D8	
+D9	sample	D9	10.0	Test source	D9	
+D10	sample	D10	10.0	Test source	D10	
+D11	sample	D11	10.0	Test source	D11	
+D12	sample	D12	10.0	Test source	D12	
+D13	dmso	DMSO				
+D14	control	Example control	10.0			
+D15	control	Example control	5.0			
+D16	control	Example control	2.5			
+D17	control	Example control	1.25			
+D18	blank					
+D19	blank					
+D20	blank					
+D21	blank					
+D22	blank					
+D23	blank					
+D24	blank					
+E1	sample	E1	10.0	Test source	E1	
+E2	sample	E2	10.0	Test source	E2	
+E3	sample	E3	10.0	Test source	E3	
+E4	sample	E4	10.0	Test source	E4	
+E5	sample	E5	10.0	Test source	E5	
+E6	sample	E6	10.0	Test source	E6	
+E7	sample	E7	10.0	Test source	E7	
+E8	sample	E8	10.0	Test source	E8	
+E9	sample	E9	10.0	Test source	E9	
+E10	sample	E10	10.0	Test source	E10	
+E11	sample	E11	10.0	Test source	E11	
+E12	sample	E12	10.0	Test source	E12	
+E13	dmso	DMSO				
+E14	control	Example control	10.0			
+E15	control	Example control	5.0			
+E16	control	Example control	2.5			
+E17	control	Example control	1.25			
+E18	blank					
+E19	blank					
+E20	blank					
+E21	blank					
+E22	blank					
+E23	blank					
+E24	blank					
+F1	sample	F1	10.0	Test source	F1	
+F2	sample	F2	10.0	Test source	F2	
+F3	sample	F3	10.0	Test source	F3	
+F4	sample	F4	10.0	Test source	F4	
+F5	sample	F5	10.0	Test source	F5	
+F6	sample	F6	10.0	Test source	F6	
+F7	sample	F7	10.0	Test source	F7	
+F8	sample	F8	10.0	Test source	F8	
+F9	sample	F9	10.0	Test source	F9	
+F10	sample	F10	10.0	Test source	F10	
+F11	sample	F11	10.0	Test source	F11	
+F12	sample	F12	10.0	Test source	F12	
+F13	dmso	DMSO				
+F14	control	Example control	10.0			
+F15	control	Example control	5.0			
+F16	control	Example control	2.5			
+F17	control	Example control	1.25			
+F18	blank					
+F19	blank					
+F20	blank					
+F21	blank					
+F22	blank					
+F23	blank					
+F24	blank					
+G1	sample	G1	10.0	Test source	G1	
+G2	sample	G2	10.0	Test source	G2	
+G3	sample	G3	10.0	Test source	G3	
+G4	sample	G4	10.0	Test source	G4	
+G5	sample	G5	10.0	Test source	G5	
+G6	sample	G6	10.0	Test source	G6	
+G7	sample	G7	10.0	Test source	G7	
+G8	sample	G8	10.0	Test source	G8	
+G9	sample	G9	10.0	Test source	G9	
+G10	sample	G10	10.0	Test source	G10	
+G11	sample	G11	10.0	Test source	G11	
+G12	sample	G12	10.0	Test source	G12	
+G13	dmso	DMSO				
+G14	control	Example control	10.0			
+G15	control	Example control	5.0			
+G16	control	Example control	2.5			
+G17	control	Example control	1.25			
+G18	blank					
+G19	blank					
+G20	blank					
+G21	blank					
+G22	blank					
+G23	blank					
+G24	blank					
+H1	sample	H1	10.0	Test source	H1	
+H2	sample	H2	10.0	Test source	H2	
+H3	sample	H3	10.0	Test source	H3	
+H4	sample	H4	10.0	Test source	H4	
+H5	sample	H5	10.0	Test source	H5	
+H6	sample	H6	10.0	Test source	H6	
+H7	sample	H7	10.0	Test source	H7	
+H8	sample	H8	10.0	Test source	H8	
+H9	sample	H9	10.0	Test source	H9	
+H10	sample	H10	10.0	Test source	H10	
+H11	sample	H11	10.0	Test source	H11	
+H12	sample	H12	10.0	Test source	H12	
+H13	dmso	DMSO				
+H14	control	Example control	10.0			
+H15	control	Example control	5.0			
+H16	control	Example control	2.5			
+H17	control	Example control	1.25			
+H18	blank					
+H19	blank					
+H20	blank					
+H21	blank					
+H22	blank					
+H23	blank					
+H24	blank					
+I1	sample	A1	5.0	Test source	A1	
+I2	sample	A2	5.0	Test source	A2	
+I3	sample	A3	5.0	Test source	A3	
+I4	sample	A4	5.0	Test source	A4	
+I5	sample	A5	5.0	Test source	A5	
+I6	sample	A6	5.0	Test source	A6	
+I7	sample	A7	5.0	Test source	A7	
+I8	sample	A8	5.0	Test source	A8	
+I9	sample	A9	5.0	Test source	A9	
+I10	sample	A10	5.0	Test source	A10	
+I11	sample	A11	5.0	Test source	A11	
+I12	sample	A12	5.0	Test source	A12	
+I13	sample	A1	2.5	Test source	A1	
+I14	sample	A2	2.5	Test source	A2	
+I15	sample	A3	2.5	Test source	A3	
+I16	sample	A4	2.5	Test source	A4	
+I17	sample	A5	2.5	Test source	A5	
+I18	sample	A6	2.5	Test source	A6	
+I19	sample	A7	2.5	Test source	A7	
+I20	sample	A8	2.5	Test source	A8	
+I21	sample	A9	2.5	Test source	A9	
+I22	sample	A10	2.5	Test source	A10	
+I23	sample	A11	2.5	Test source	A11	
+I24	sample	A12	2.5	Test source	A12	
+J1	sample	B1	5.0	Test source	B1	
+J2	sample	B2	5.0	Test source	B2	
+J3	sample	B3	5.0	Test source	B3	
+J4	sample	B4	5.0	Test source	B4	
+J5	sample	B5	5.0	Test source	B5	
+J6	sample	B6	5.0	Test source	B6	
+J7	sample	B7	5.0	Test source	B7	
+J8	sample	B8	5.0	Test source	B8	
+J9	sample	B9	5.0	Test source	B9	
+J10	sample	B10	5.0	Test source	B10	
+J11	sample	B11	5.0	Test source	B11	
+J12	sample	B12	5.0	Test source	B12	
+J13	sample	B1	2.5	Test source	B1	
+J14	sample	B2	2.5	Test source	B2	
+J15	sample	B3	2.5	Test source	B3	
+J16	sample	B4	2.5	Test source	B4	
+J17	sample	B5	2.5	Test source	B5	
+J18	sample	B6	2.5	Test source	B6	
+J19	sample	B7	2.5	Test source	B7	
+J20	sample	B8	2.5	Test source	B8	
+J21	sample	B9	2.5	Test source	B9	
+J22	sample	B10	2.5	Test source	B10	
+J23	sample	B11	2.5	Test source	B11	
+J24	sample	B12	2.5	Test source	B12	
+K1	sample	C1	5.0	Test source	C1	
+K2	sample	C2	5.0	Test source	C2	
+K3	sample	C3	5.0	Test source	C3	
+K4	sample	C4	5.0	Test source	C4	
+K5	sample	C5	5.0	Test source	C5	
+K6	sample	C6	5.0	Test source	C6	
+K7	sample	C7	5.0	Test source	C7	
+K8	sample	C8	5.0	Test source	C8	
+K9	sample	C9	5.0	Test source	C9	
+K10	sample	C10	5.0	Test source	C10	
+K11	sample	C11	5.0	Test source	C11	
+K12	sample	C12	5.0	Test source	C12	
+K13	sample	C1	2.5	Test source	C1	
+K14	sample	C2	2.5	Test source	C2	
+K15	sample	C3	2.5	Test source	C3	
+K16	sample	C4	2.5	Test source	C4	
+K17	sample	C5	2.5	Test source	C5	
+K18	sample	C6	2.5	Test source	C6	
+K19	sample	C7	2.5	Test source	C7	
+K20	sample	C8	2.5	Test source	C8	
+K21	sample	C9	2.5	Test source	C9	
+K22	sample	C10	2.5	Test source	C10	
+K23	sample	C11	2.5	Test source	C11	
+K24	sample	C12	2.5	Test source	C12	
+L1	sample	D1	5.0	Test source	D1	
+L2	sample	D2	5.0	Test source	D2	
+L3	sample	D3	5.0	Test source	D3	
+L4	sample	D4	5.0	Test source	D4	
+L5	sample	D5	5.0	Test source	D5	
+L6	sample	D6	5.0	Test source	D6	
+L7	sample	D7	5.0	Test source	D7	
+L8	sample	D8	5.0	Test source	D8	
+L9	sample	D9	5.0	Test source	D9	
+L10	sample	D10	5.0	Test source	D10	
+L11	sample	D11	5.0	Test source	D11	
+L12	sample	D12	5.0	Test source	D12	
+L13	sample	D1	2.5	Test source	D1	
+L14	sample	D2	2.5	Test source	D2	
+L15	sample	D3	2.5	Test source	D3	
+L16	sample	D4	2.5	Test source	D4	
+L17	sample	D5	2.5	Test source	D5	
+L18	sample	D6	2.5	Test source	D6	
+L19	sample	D7	2.5	Test source	D7	
+L20	sample	D8	2.5	Test source	D8	
+L21	sample	D9	2.5	Test source	D9	
+L22	sample	D10	2.5	Test source	D10	
+L23	sample	D11	2.5	Test source	D11	
+L24	sample	D12	2.5	Test source	D12	
+M1	sample	E1	5.0	Test source	E1	
+M2	sample	E2	5.0	Test source	E2	
+M3	sample	E3	5.0	Test source	E3	
+M4	sample	E4	5.0	Test source	E4	
+M5	sample	E5	5.0	Test source	E5	
+M6	sample	E6	5.0	Test source	E6	
+M7	sample	E7	5.0	Test source	E7	
+M8	sample	E8	5.0	Test source	E8	
+M9	sample	E9	5.0	Test source	E9	
+M10	sample	E10	5.0	Test source	E10	
+M11	sample	E11	5.0	Test source	E11	
+M12	sample	E12	5.0	Test source	E12	
+M13	sample	E1	2.5	Test source	E1	
+M14	sample	E2	2.5	Test source	E2	
+M15	sample	E3	2.5	Test source	E3	
+M16	sample	E4	2.5	Test source	E4	
+M17	sample	E5	2.5	Test source	E5	
+M18	sample	E6	2.5	Test source	E6	
+M19	sample	E7	2.5	Test source	E7	
+M20	sample	E8	2.5	Test source	E8	
+M21	sample	E9	2.5	Test source	E9	
+M22	sample	E10	2.5	Test source	E10	
+M23	sample	E11	2.5	Test source	E11	
+M24	sample	E12	2.5	Test source	E12	
+N1	sample	F1	5.0	Test source	F1	
+N2	sample	F2	5.0	Test source	F2	
+N3	sample	F3	5.0	Test source	F3	
+N4	sample	F4	5.0	Test source	F4	
+N5	sample	F5	5.0	Test source	F5	
+N6	sample	F6	5.0	Test source	F6	
+N7	sample	F7	5.0	Test source	F7	
+N8	sample	F8	5.0	Test source	F8	
+N9	sample	F9	5.0	Test source	F9	
+N10	sample	F10	5.0	Test source	F10	
+N11	sample	F11	5.0	Test source	F11	
+N12	sample	F12	5.0	Test source	F12	
+N13	sample	F1	2.5	Test source	F1	
+N14	sample	F2	2.5	Test source	F2	
+N15	sample	F3	2.5	Test source	F3	
+N16	sample	F4	2.5	Test source	F4	
+N17	sample	F5	2.5	Test source	F5	
+N18	sample	F6	2.5	Test source	F6	
+N19	sample	F7	2.5	Test source	F7	
+N20	sample	F8	2.5	Test source	F8	
+N21	sample	F9	2.5	Test source	F9	
+N22	sample	F10	2.5	Test source	F10	
+N23	sample	F11	2.5	Test source	F11	
+N24	sample	F12	2.5	Test source	F12	
+O1	sample	G1	5.0	Test source	G1	
+O2	sample	G2	5.0	Test source	G2	
+O3	sample	G3	5.0	Test source	G3	
+O4	sample	G4	5.0	Test source	G4	
+O5	sample	G5	5.0	Test source	G5	
+O6	sample	G6	5.0	Test source	G6	
+O7	sample	G7	5.0	Test source	G7	
+O8	sample	G8	5.0	Test source	G8	
+O9	sample	G9	5.0	Test source	G9	
+O10	sample	G10	5.0	Test source	G10	
+O11	sample	G11	5.0	Test source	G11	
+O12	sample	G12	5.0	Test source	G12	
+O13	sample	G1	2.5	Test source	G1	
+O14	sample	G2	2.5	Test source	G2	
+O15	sample	G3	2.5	Test source	G3	
+O16	sample	G4	2.5	Test source	G4	
+O17	sample	G5	2.5	Test source	G5	
+O18	sample	G6	2.5	Test source	G6	
+O19	sample	G7	2.5	Test source	G7	
+O20	sample	G8	2.5	Test source	G8	
+O21	sample	G9	2.5	Test source	G9	
+O22	sample	G10	2.5	Test source	G10	
+O23	sample	G11	2.5	Test source	G11	
+O24	sample	G12	2.5	Test source	G12	
+P1	sample	H1	5.0	Test source	H1	
+P2	sample	H2	5.0	Test source	H2	
+P3	sample	H3	5.0	Test source	H3	
+P4	sample	H4	5.0	Test source	H4	
+P5	sample	H5	5.0	Test source	H5	
+P6	sample	H6	5.0	Test source	H6	
+P7	sample	H7	5.0	Test source	H7	
+P8	sample	H8	5.0	Test source	H8	
+P9	sample	H9	5.0	Test source	H9	
+P10	sample	H10	5.0	Test source	H10	
+P11	sample	H11	5.0	Test source	H11	
+P12	sample	H12	5.0	Test source	H12	
+P13	sample	H1	2.5	Test source	H1	
+P14	sample	H2	2.5	Test source	H2	
+P15	sample	H3	2.5	Test source	H3	
+P16	sample	H4	2.5	Test source	H4	
+P17	sample	H5	2.5	Test source	H5	
+P18	sample	H6	2.5	Test source	H6	
+P19	sample	H7	2.5	Test source	H7	
+P20	sample	H8	2.5	Test source	H8	
+P21	sample	H9	2.5	Test source	H9	
+P22	sample	H10	2.5	Test source	H10	
+P23	sample	H11	2.5	Test source	H11	
+P24	sample	H12	2.5	Test source	H12	
