@@ -12,6 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from . import __version__
+from .design import validate_plate
 from .io import DESCRIPTORS, Plate, digest, reference_settings, write_tsv
 from .profiles import curves, pca, summarise
 from .qc import Policy, concordance, plate_qc, protocol_audit
@@ -24,6 +25,8 @@ def analyse(*, plates: list[Plate], policy: Policy, reference: dict) -> dict:
     """Calculate all result tables using only the supplied acquisitions and settings."""
     if not plates:
         raise ValueError("No plates to analyse")
+    for plate in plates:
+        validate_plate(plate=plate, min_dmso=policy.min_dmso)
     audit = protocol_audit(plates=plates, reference=reference)
     summaries, wells, positions = [], [], []
     for plate in plates:
@@ -50,11 +53,16 @@ def analyse(*, plates: list[Plate], policy: Policy, reference: dict) -> dict:
     )
 
 
-def render(*, tables: dict, metadata: dict, path: Path) -> None:
-    """Embed trusted assets and JSON data safely, including user labels containing HTML."""
+def report_template() -> str:
+    """Return the offline report shared by the browser and command-line applications."""
     template = (ASSETS / "report.html").read_text(encoding="utf-8")
     css = (ASSETS / "report.css").read_text(encoding="utf-8")
     js = (ASSETS / "report.js").read_text(encoding="utf-8")
+    return template.replace("@@CSS@@", css).replace("@@JS@@", js)
+
+
+def render(*, tables: dict, metadata: dict, path: Path) -> None:
+    """Embed JSON safely, including user labels containing HTML."""
     data = (
         json.dumps(
             dict(**tables, run=metadata), allow_nan=False, ensure_ascii=True, separators=(",", ":")
@@ -63,7 +71,7 @@ def render(*, tables: dict, metadata: dict, path: Path) -> None:
         .replace(">", r"\u003e")
     )
     path.write_text(
-        template.replace("@@CSS@@", css).replace("@@JS@@", js).replace("@@PAYLOAD@@", data),
+        report_template().replace("@@PAYLOAD@@", data),
         encoding="utf-8",
     )
 
@@ -105,6 +113,16 @@ def save(
         title=title,
         version=__version__,
         synthetic=demo,
+        design=[
+            dict(
+                plate_id=p.plate_id,
+                repeat_type=p.repeat_type,
+                group=p.group,
+                unit=p.unit,
+                randomised=p.randomised,
+            )
+            for p in plates
+        ],
         policy=asdict(policy),
         generated_utc=datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
         python=platform.python_version(),

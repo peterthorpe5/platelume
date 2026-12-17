@@ -100,13 +100,10 @@ def test_unmapped_and_different_assays(plate):
     """Record the missing reference and do not calculate cross-assay correlations."""
     from dataclasses import replace
 
+    plates = [plate, replace(plate, plate_id="viab", assay="viability")]
+    result = analyse(plates=plates, reference={}, policy=Policy())
+    assert not result["agreement"]
     for item in plate.layout.values():
         item.update(role="sample", compound="x", dose_um=1.2)
-    result = analyse(
-        plates=[plate, replace(plate, plate_id="viab", assay="viability")],
-        reference={},
-        policy=Policy(),
-    )
-    assert not result["agreement"]
-    assert result["plate_qc"][0]["status"] == "raw only"
-    assert result["pca_audit"][0]["excluded"] == "x"
+    with pytest.raises(ValueError, match="DMSO"):
+        analyse(plates=plates, reference={}, policy=Policy())

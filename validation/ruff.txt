@@ -1,2 +1,9 @@
 All checks passed!
-22 files already formatted
+26 files already formatted
+Shell syntax passed
+JavaScript syntax passed for platelume/assets/analysis.js
+JavaScript syntax passed for platelume/assets/app.js
+JavaScript syntax passed for platelume/assets/design.js
+JavaScript syntax passed for platelume/assets/models.js
+JavaScript syntax passed for platelume/assets/reader.js
+JavaScript syntax passed for platelume/assets/report.js

@@ -40,10 +40,6 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--verbose", action="store_true", help="Include debugging details")
     layout = cli.add_argument_group("layout for --input only")
     layout.add_argument("--layout", type=Path, help="Shared well map TSV or Excel Layout tab")
-    layout.add_argument("--dmso-wells", nargs="+", help="Confirmed wells or ranges, e.g. A1:H1")
-    layout.add_argument("--pattern", choices=("blocks", "interleaved"), help="96-to-384 transfer")
-    for part in ("top-left", "bottom-left", "bottom-right"):
-        layout.add_argument(f"--{part}-um", type=float, help=f"Concentration in µM for {part}")
     limits = cli.add_argument_group("QC limits")
     for name, default in vars(Policy()).items():
         limits.add_argument(
@@ -57,13 +53,12 @@ def parser() -> argparse.ArgumentParser:
 
 def execute(*, args: argparse.Namespace) -> Path:
     """Stage outputs beside their destination and publish only a complete analysis."""
-    doses = [args.top_left_um, args.bottom_left_um, args.bottom_right_um]
-    if any(d is not None for d in doses) and not args.pattern:
-        raise ValueError("Named doses require --pattern")
-    if args.layout and (args.dmso_wells or args.pattern):
-        raise ValueError("Use a layout or explicit ranges and transfer settings, not both")
-    if not args.input and (args.layout or args.dmso_wells or args.pattern):
-        raise ValueError("Use design flags with --input or include layouts in your manifest")
+    if args.input and not args.layout:
+        raise ValueError(
+            "--input requires --layout with explicit DMSO wells, compounds and dose_um"
+        )
+    if not args.input and args.layout:
+        raise ValueError("Use --layout only with --input, or supply maps in the manifest")
     if args.demo and args.reference:
         raise ValueError("A reference cannot be used with --demo")
     policy = Policy(**{k: getattr(args, k) for k in vars(Policy())})
@@ -78,9 +73,6 @@ def execute(*, args: argparse.Namespace) -> Path:
             files=args.input or [],
             manifest=manifest,
             layout=args.layout,
-            dmso=args.dmso_wells,
-            pattern=args.pattern or "",
-            doses=doses,
         )
         title = args.title or ("Synthetic dose series" if args.demo else "Endpoint plate review")
         save(

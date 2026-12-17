@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 from string import ascii_uppercase
 
@@ -16,6 +18,7 @@ from .io import (
     canonical,
     digest,
     metadata_table,
+    numeric,
     read_file,
 )
 
@@ -45,6 +48,109 @@ def blank_map(*, size: int) -> dict:
     }
 
 
+TREATED = {"sample", "control", "positive"}
+PLACEHOLDERS = {"?", "-", "unknown", "tbc", "tbd", "na", "n/a", "nan", "none", "unassigned"}
+REPLICATE = re.compile(r"(?<![a-zA-Z0-9])n([12])(?![a-zA-Z0-9])", re.I)
+
+
+def check_well(*, well: str, role: str, compound: str, dose: float | None) -> None:
+    """Validate one annotation without inferring chemistry from a coordinate or its signal."""
+    if role not in ROLES:
+        raise ValueError(f"{well} has an unknown role {role!r}")
+    if dose is not None and (not math.isfinite(dose) or not 0 <= dose <= 1e12):
+        raise ValueError(f"Invalid concentration at {well}. Use a finite dose_um in µM.")
+    if compound:
+        identifier(text=compound)
+    name = compound.strip().lower()
+    if role in TREATED:
+        if not name or name in PLACEHOLDERS:
+            raise ValueError(f"{well} needs a compound ID in the metadata")
+        if not dose:
+            raise ValueError(f"{well} needs a positive dose_um in µM")
+    if (role == "dmso" and name not in {"", "dmso"}) or (
+        name == "dmso" and role not in {"dmso", "exclude"}
+    ):
+        raise ValueError(
+            f"{well} has conflicting DMSO and compound labels. Check role and compound."
+        )
+    if role in {"dmso", "blank", "unassigned"} and dose:
+        raise ValueError(f"{well} cannot have a non-zero concentration")
+    if role == "unassigned" and compound:
+        raise ValueError(f"Choose a role for compound {compound} in {well}")
+
+
+def validate_plate(*, plate: Plate, min_dmso: int) -> None:
+    """Block incomplete designs and unusable DMSO references before any study calculations."""
+    label = plate.plate_id
+    expected = set(addresses(size=len(plate.read.values)))
+    if set(plate.layout) != expected or set(plate.read.values) != expected:
+        raise ValueError(f"{label} needs a complete map matching its physical plate")
+    missing, controls = [], []
+    for well, row in plate.layout.items():
+        if row.get("well") != well:
+            raise ValueError(f"{label} has a mismatched map at {well}")
+        role = row.get("role", "")
+        check_well(
+            well=f"{label} {well}",
+            role=role,
+            compound=row.get("compound", ""),
+            dose=row.get("dose_um"),
+        )
+        if role == "unassigned":
+            missing.append(well)
+        if role == "dmso":
+            signal, _ = numeric(value=plate.read.values[well][0])
+            if signal is not None:
+                controls.append(signal)
+    if len(controls) < min_dmso or math.fsum(controls) <= 0:
+        raise ValueError(
+            f"{label} needs explicit role=dmso wells with at least {min_dmso} numeric readings "
+            f"and a positive mean. Found {len(controls)} usable DMSO readings. "
+            f"{len(missing)} unassigned wells. Check the map."
+        )
+    if missing:
+        raise ValueError(
+            f"{label} has {len(missing)} unassigned wells including {', '.join(missing[:5])}. "
+            "Complete every role, including blank or exclude where appropriate."
+        )
+
+
+def infer_repeats(*, plates: list[Plate]) -> list[Plate]:
+    """Mark a unique, otherwise undeclared n1 and n2 pair as assumed biological units.
+
+    Args:
+        plates: Acquisitions with explicit group or unit fields already resolved.
+
+    Returns:
+        A copy with only the matching pairs changed. Explicit assignments always take precedence.
+    """
+    candidates = defaultdict(list)
+    result = plates.copy()
+    for i, plate in enumerate(plates):
+        if (
+            plate.repeat_type not in {"", "unknown"}
+            or plate.group != plate.plate_id
+            or (plate.unit != plate.plate_id)
+        ):
+            continue
+        for label in (plate.plate_id, plate.read.identity):
+            matches = list(REPLICATE.finditer(label))
+            if matches:
+                if len(matches) == 1:
+                    title = "Assumed / " + REPLICATE.sub("n1+n2", label)
+                    key = (title, plate.assay, plate.cell_line, plate.time_h, plate.batch)
+                    candidates[key].append((i, matches[0][1]))
+                break
+    occupied = {p.group for p in plates}
+    for key, rows in candidates.items():
+        title = key[0]
+        if len(rows) == 2 and {n for _, n in rows} == {"1", "2"} and title not in occupied:
+            for i, _ in rows:
+                result[i] = replace(plates[i], group=title, repeat_type="assumed_biological")
+            occupied.add(title)
+    return result
+
+
 def load_map(*, path: Path, size: int, sheet: str = "Layout", cache: dict | None = None) -> dict:
     """Validate unique positions, control roles and concentrations on a sparse or complete map.
 
@@ -65,20 +171,19 @@ def load_map(*, path: Path, size: int, sheet: str = "Layout", cache: dict | None
         well = canonical(name=row["well"], size=size)
         role = row["role"].lower()
         if well in seen or role not in ROLES:
-            raise ValueError(f"Repeated well or unknown role at {well} in {path.name}")
+            raise ValueError(
+                f"Repeated well or unknown role at {well} in {path.name}, sheet {sheet}"
+            )
         seen.add(well)
         compound = row.get("compound", "")
-        if compound or role in {"sample", "control", "positive"}:
-            identifier(text=compound)
-        dose = float(row["dose_um"]) if row.get("dose_um") else None
-        if dose is not None and (not math.isfinite(dose) or dose < 0 or dose > 1e12):
-            raise ValueError(f"Invalid concentration at {well}")
-        if role in {"sample", "control"} and not dose:
-            raise ValueError(f"{well} needs a positive dose_um")
-        if role in {"dmso", "blank", "unassigned"} and dose:
-            raise ValueError(f"{well} cannot have a non-zero concentration")
-        if role == "unassigned" and compound:
-            raise ValueError(f"Choose a role for compound {compound} in {well}")
+        try:
+            token = row.get("dose_um", "")
+            if "_" in token:
+                raise ValueError
+            dose = float(token) if token else None
+        except ValueError as exc:
+            raise ValueError(f"{sheet} {well} needs a numeric dose_um in µM") from exc
+        check_well(well=f"{sheet} {well}", role=role, compound=compound, dose=dose)
         result[well].update(
             role=role,
             compound=compound,
@@ -110,7 +215,7 @@ def region(*, spans: list[str], size: int) -> set[str]:
 def make_map(
     *, size: int, dmso: list[str], pattern: str = "", doses: list[float] | None = None
 ) -> dict:
-    """Expand a confirmed transfer design with a reserved upper-right control region.
+    """Draft source coordinates and doses without assigning compound IDs.
 
     Args:
         size: Destination plate size.
@@ -119,7 +224,7 @@ def make_map(
         doses: Named CLI settings in top-left, bottom-left and bottom-right order.
 
     Returns:
-        Full editable map. All control identities other than DMSO remain unspecified.
+        Draft map. Supply compound IDs from the transfer record before analysis.
     """
     result = blank_map(size=size)
     if pattern:
@@ -138,7 +243,7 @@ def make_map(
                 compound = f"{ascii_uppercase[source[0]]}{source[1] + 1}"
                 annotation.update(
                     role="sample",
-                    compound=compound,
+                    compound="",
                     source_well=compound,
                     dose_um=by_position[quad],
                 )
@@ -154,9 +259,6 @@ def study(
     files: list[Path],
     manifest: Path | None = None,
     layout: Path | None = None,
-    dmso: list[str] | None = None,
-    pattern: str = "",
-    doses: list[float] | None = None,
 ) -> list[Plate]:
     """Load a study once per file and assign one unambiguous design per acquisition.
 
@@ -164,9 +266,6 @@ def study(
         files: Raw paths in simple mode.
         manifest: Optional study TSV or Excel workbook with a Plates tab.
         layout: Optional shared map for simple mode.
-        dmso: Optional confirmed control ranges in simple mode.
-        pattern: Optional 96-to-384 pattern.
-        doses: Three explicitly assigned concentrations for the pattern.
 
     Returns:
         Plates sorted by identifier with validated pairing keys.
@@ -220,7 +319,7 @@ def study(
                     )
                 annotations = maps[map_key]
             else:
-                annotations = make_map(size=size, dmso=dmso or [], pattern=pattern, doses=doses)
+                annotations = blank_map(size=size)
             assay = (spec.get("assay") or "hibit").lower()
             if assay not in {"hibit", "viability"}:
                 raise ValueError("assay must be hibit or viability")
@@ -228,10 +327,21 @@ def study(
             time_h = float(spec["time_h"]) if spec.get("time_h") else None
             if time_h is not None and (time_h < 0 or not math.isfinite(time_h)):
                 raise ValueError(f"Invalid exposure in hours for {plate_id}")
+            randomised = (spec.get("randomised") or "unknown").lower()
+            if randomised not in {"yes", "no", "unknown"}:
+                raise ValueError(f"Use yes, no or unknown for randomised on {plate_id}")
             repeat = spec.get("repeat_type", "").lower()
-            if repeat not in {"", "unknown", "biological", "technical", "reread", "single"}:
+            if repeat not in {
+                "",
+                "unknown",
+                "biological",
+                "technical",
+                "reread",
+                "single",
+                "assumed_biological",
+            }:
                 raise ValueError(f"Unknown repeat_type for {plate_id}")
-            if repeat in {"biological", "technical", "reread"} and not (
+            if repeat in {"assumed_biological", "biological", "technical", "reread"} and not (
                 spec.get("unit") and spec.get("group")
             ):
                 raise ValueError(f"Supply group and unit for {plate_id} with declared repeats")
@@ -250,14 +360,16 @@ def study(
                 time_h=time_h,
                 batch=spec.get("batch", ""),
                 repeat_type=repeat,
+                randomised=randomised,
                 plate_note=spec.get("plate_note", ""),
             )
-            if pair:
-                pairs[identifier(text=pair)].append(plate)
             plates.append(plate)
+    plates = infer_repeats(plates=plates)
     conditions = defaultdict(set)
     for plate in plates:
         conditions[plate.group].add((plate.cell_line, plate.time_h))
+        if plate.pair:
+            pairs[identifier(text=plate.pair)].append(plate)
     if any(len(keys) > 1 for keys in conditions.values()):
         raise ValueError("Each group must have consistent cell_line and time_h. Split conditions.")
     for pair, matches in pairs.items():

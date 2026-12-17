@@ -12,6 +12,7 @@ from platelume.qc import Policy, concordance, correlation, describe, plate_qc, p
     "settings",
     [
         dict(min_dmso=1),
+        dict(min_dmso=2.5),
         dict(z_limit=1.1),
         dict(robust_limit=-1),
         dict(edge_limit=float("nan")),
@@ -69,9 +70,8 @@ def test_no_denominator(plate, vehicle):
     """Withhold every ratio and Z prime on inadequate vehicle wells."""
     for well, val in zip(("A1", "B1", "C1"), vehicle, strict=True):
         plate.read.values[well] = (val, well)
-    qc, rows, _ = plate_qc(plate=plate, policy=Policy(), audit=[])
-    assert qc["status"] == "blocked" and qc["z_prime"] is None
-    assert all(r["pct_dmso"] is None for r in rows)
+    with pytest.raises(ValueError, match="DMSO"):
+        plate_qc(plate=plate, policy=Policy(), audit=[])
 
 
 def test_high_control_cv_and_low_z(plate):

@@ -1,7 +1,33 @@
+No broken requirements found.
 defusedxml==0.7.1
 et_xmlfile==2.0.0
-numpy==2.5.5
+numpy==2.3.5
 openpyxl==3.1.5
-pip==26.3
-platelume==0.1.0
-scipy==1.18.1
+platelume 0.2.0 wheel SHA-256 df89e428c1dabcae1cd02b0c8f223c61cb86b5554117bccfbabed2438f76288f
+scipy==1.17.0
+platelume 0.2.0
+INFO Reading Demo_1_hibit.tsv
+INFO Reading Demo_1_viability.tsv
+INFO Reading Demo_2_hibit.tsv
+INFO Reading Demo_2_viability.tsv
+INFO Reading Demo_3_hibit.tsv
+INFO Reading Demo_3_viability.tsv
+INFO Reading Demo_4_hibit.tsv
+INFO Reading Demo_4_viability.tsv
+WARNING Demo_1_hibit | review | 384 of 384 valid | No embedded protocol | 8 flagged
+WARNING Demo_1_viability | review | 384 of 384 valid | No embedded protocol | 47 flagged
+WARNING Demo_2_hibit | review | 384 of 384 valid | No embedded protocol | 8 flagged
+WARNING Demo_2_viability | review | 384 of 384 valid | No embedded protocol | 43 flagged
+WARNING Demo_3_hibit | review | 384 of 384 valid | No embedded protocol | 8 flagged
+WARNING Demo_3_viability | review | 384 of 384 valid | No embedded protocol | 46 flagged
+WARNING Demo_4_hibit | review | 384 of 384 valid | No embedded protocol | 8 flagged
+WARNING Demo_4_viability | review | 384 of 384 valid | No embedded protocol | 46 flagged
+INFO Completed 8 plates and 3072 physical wells
+INFO Open ./installed_demo/index.html
+INFO Reading synthetic_endpoint.xlsx
+WARNING SYNTH_1 | review | 384 of 384 valid | Randomisation unknown. Assumed non-randomised | Settings vary across reads
+WARNING SYNTH_2 | review | 384 of 384 valid | Randomisation unknown. Assumed non-randomised | Settings vary across reads | 8 flagged
+INFO Completed 2 plates and 768 physical wells
+INFO Open ./installed_excel/index.html
+INFO Created installed.html
+Browser package verified

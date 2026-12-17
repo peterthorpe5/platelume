@@ -2,6 +2,10 @@ tests/test_batch.py::test_48_plates_from_six_files
 tests/test_browser.py::test_raw_interactions
 tests/test_browser.py::test_paired_interactions
 tests/test_browser.py::test_editor_exports_reusable_map
+tests/test_browser.py::test_offline_demo_and_saved_report
+tests/test_browser.py::test_drag_and_drop_excel
+tests/test_browser.py::test_folder_permissions_and_manifest
+tests/test_browser.py::test_reject_invalid_inputs_and_override
 tests/test_design.py::test_blank_and_range
 tests/test_design.py::test_identifier[=2]
 tests/test_design.py::test_identifier[+1]
@@ -105,7 +109,6 @@ tests/test_pipeline.py::test_atomic_failure[args2]
 tests/test_pipeline.py::test_atomic_failure[args3]
 tests/test_pipeline.py::test_atomic_failure[args4]
 tests/test_pipeline.py::test_atomic_failure[args5]
-tests/test_pipeline.py::test_atomic_failure[args6]
 tests/test_pipeline.py::test_preserve_results
 tests/test_pipeline.py::test_no_input
 tests/test_pipeline.py::test_simulate_reproducible
@@ -133,6 +136,7 @@ tests/test_qc.py::test_policy[settings1]
 tests/test_qc.py::test_policy[settings2]
 tests/test_qc.py::test_policy[settings3]
 tests/test_qc.py::test_policy[settings4]
+tests/test_qc.py::test_policy[settings5]
 tests/test_qc.py::test_describe
 tests/test_qc.py::test_normalisation_and_z_prime
 tests/test_qc.py::test_missing_zero_exclusion_and_spatial
@@ -145,5 +149,55 @@ tests/test_qc.py::test_mixed_positive
 tests/test_qc.py::test_constant_review
 tests/test_qc.py::test_protocol_differences
 tests/test_qc.py::test_correlation_and_matching
+tests/test_requirements.py::test_dose_required[-sample]
+tests/test_requirements.py::test_dose_required[-positive]
+tests/test_requirements.py::test_dose_required[-control]
+tests/test_requirements.py::test_dose_required[0-sample]
+tests/test_requirements.py::test_dose_required[0-positive]
+tests/test_requirements.py::test_dose_required[0-control]
+tests/test_requirements.py::test_dose_required[-2-sample]
+tests/test_requirements.py::test_dose_required[-2-positive]
+tests/test_requirements.py::test_dose_required[-2-control]
+tests/test_requirements.py::test_dose_required[NaN-sample]
+tests/test_requirements.py::test_dose_required[NaN-positive]
+tests/test_requirements.py::test_dose_required[NaN-control]
+tests/test_requirements.py::test_dose_required[inf-sample]
+tests/test_requirements.py::test_dose_required[inf-positive]
+tests/test_requirements.py::test_dose_required[inf-control]
+tests/test_requirements.py::test_dose_required[1_0-sample]
+tests/test_requirements.py::test_dose_required[1_0-positive]
+tests/test_requirements.py::test_dose_required[1_0-control]
+tests/test_requirements.py::test_dose_required[2 \xb5M-sample]
+tests/test_requirements.py::test_dose_required[2 \xb5M-positive]
+tests/test_requirements.py::test_dose_required[2 \xb5M-control]
+tests/test_requirements.py::test_dose_required[1e13-sample]
+tests/test_requirements.py::test_dose_required[1e13-positive]
+tests/test_requirements.py::test_dose_required[1e13-control]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[sample--10]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[sample-TBC-10]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[control-unknown-1]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[positive-?-1]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[dmso-Compound Y-0]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[blank-DMSO-0]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[control-dmso-1]
+tests/test_requirements.py::test_correct_labels_even_in_python_api[bad-X-0]
+tests/test_requirements.py::test_incomplete_address_set
+tests/test_requirements.py::test_invalid_second_plate_blocks_entire_study
+tests/test_requirements.py::test_retired_shortcuts
+tests/test_requirements.py::test_randomised_and_invalid_well
+tests/test_requirements.py::test_invalid_randomisation
+tests/test_requirements.py::test_pair_replay
+tests/test_requirements.py::test_reader_matching[n1-n2-True]
+tests/test_requirements.py::test_reader_matching[N1-N2-True]
+tests/test_requirements.py::test_reader_matching[test-n1-test-n2-True]
+tests/test_requirements.py::test_reader_matching[n1-n20-False]
+tests/test_requirements.py::test_reader_matching[KO_n1-WT_n2-False]
+tests/test_requirements.py::test_reader_matching[sampleN1-sampleN2-False]
+tests/test_requirements.py::test_reader_matching[n1_n1-n2_n1-False]
+tests/test_requirements.py::test_reader_matching[n1-n1-False]
+tests/test_requirements.py::test_zero_control_run
+tests/test_requirements.py::test_app_build
+tests/test_requirements.py::test_missing_treatment_and_excluded_well
+tests/test_requirements.py::test_missing_protocol_warning
 
-147 tests collected in 1.25s
+201 tests collected in 0.73s

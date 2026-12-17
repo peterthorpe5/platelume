@@ -2,11 +2,11 @@
 
 ## Input paths
 
-Choose exactly one input mode. The analysis never edits its inputs or overwrites an existing results folder. Stage files are made beside the target and renamed into place only on success. An input or validation error returns exit code 2. Exit code 0 means the report was written. Check the individual plate statuses for blocked or raw-only analyses.
+Choose exactly one input mode. The analysis never edits its inputs or overwrites an existing results folder. Stage files are made beside the target and renamed into place only on success. An input or validation error returns exit code 2. Exit code 0 means the report was written. A missing or ambiguous map on any acquisition stops the study before calculations or publication. Review the QC notes on successful runs.
 
 | Option | Meaning |
 |---|---|
-| `--input FILE [FILE ...]` | One or more raw .xlsx or .tsv files. Reads all recognised acquisitions and treats each independently as HiBiT. Keep the protocol and layout files out of any wildcard. |
+| `--input FILE [FILE ...]` | One or more raw .xlsx or .tsv files. Requires `--layout`. Reads all recognised acquisitions as HiBiT and applies the n1/n2 rule where eligible. Keep the protocol and layout files out of any wildcard. |
 | `--manifest FILE` | Study .tsv or Excel workbook with a Plates tab. See [metadata](METADATA.md). Allows multiple assays, per-plate layouts and repeat designs. |
 | `--demo` | Generate and analyse four pairs of artificial plates, seed 42. The generated files are in `synthetic/`. |
 | `--output-dir DIR` | Required new directory. Quote paths that contain spaces or parentheses. |
@@ -17,24 +17,14 @@ Choose exactly one input mode. The analysis never edits its inputs or overwrites
 
 ### Layout options with direct input
 
-`--layout FILE` accepts a single external TSV or the `Layout` tab of an .xlsx. Alternatively, assign confirmed DMSO addresses with `--dmso-wells`. For a verified 96-to-384 transfer, add `--pattern blocks` or `--pattern interleaved` and **all three** of `--top-left-um`, `--bottom-left-um` and `--bottom-right-um`. The control region is reserved. DMSO overlap with a sample raises an error. Use explicit maps for mixed, rotated or irregular transfers.
-
-The following command is solely for the **fictional workbook**. Use it to see how a map can be prepared and verified. It leaves the rest of the control region unassigned. The full example Excel metadata also defines the control series.
+Use `--layout FILE` to apply the same complete, confirmed map to every acquisition in `--input`. The file must be a TSV or an XLSX containing a `Layout` tab. Each well has an explicit role. Use `--manifest` for different maps, explicit units and multiple assays.
 
 ```bash
-platelume --input examples/synthetic_endpoint.xlsx \
-  --pattern blocks --top-left-um 10 --bottom-left-um 5 --bottom-right-um 2.5 \
-  --dmso-wells A13:H13 --output-dir runs/block_example
+python -m platelume --input examples/synthetic_endpoint.xlsx \
+  --layout examples/layout.tsv --output-dir runs/example
 ```
 
-| Pattern | Top left | Top right, reserved | Bottom left | Bottom right |
-|---|---|---|---|---|
-| Contiguous blocks | A1–H12 | A13–H24 | I1–P12 | I13–P24 |
-| Interleaved, one-based row and column parity | odd, odd | odd, even | even, odd | even, even |
-| Destination of source A1 in blocks | A1 | A13 | I1 | I13 |
-| Destination of source A1 interleaved | A1 | A2 | B1 | B2 |
-
-The automatic transfer assigns source IDs A1–H12. Check that each position contains an actual sample. Save the expanded maps and adjust controls or exceptions before final analysis. The visual editor and CLI are independent ways to create a TSV. The generated study table always points to the exact maps used for that run.
+`--version` and `--help` display version and argument help. Input modes are mutually exclusive. The `--demo` option creates a self-contained synthetic study and cannot use a separate reference.
 
 ### Thresholds
 
@@ -89,13 +79,13 @@ Blank numeric cells indicate undefined or unavailable results. Each populated ta
 
 ## Reruns and troubleshooting
 
-- **Map unknown.** Start with raw QC. Copy the map from `maps/` or download it from the editor. Complete it using the transfer record. Update the paths in a copy of the study table and rerun with a new destination. Preserve the original output for audit.
+- **Map unknown.** Get the transfer record first. Use the app’s File guide to download a blank TSV. Fill all roles, IDs and concentrations, save it beside your exports and run with a new destination.
 - **Protocol reference differs.** Inspect the individual settings. Recorded instrument settings take precedence. Check for a changed read method or gain before comparing plates.
 - **Duplicate acquisition.** Remove repeated copies of the same export. For legitimately reused reader IDs, use a manifest with unique `plate_id` labels. Duplicate file contents plus sheet are deliberately rejected.
-- **Blocked.** Check the mapped DMSO count, unreadable values and denominator. Review the plate before changing any QC threshold. Verify the full-precision mean of the numeric DMSO rows is 100% after normalisation.
+- **Analysis stopped.** Check the mapped DMSO count, unreadable values and denominator. Review the plate before changing any QC threshold. Verify the full-precision mean of the numeric DMSO rows is 100% after normalisation.
 - **No PCA.** Check `pca_audit.tsv`, group definitions and missing concentrations. One raw number per well is insufficient.
 - **Empty browser preview.** Save the HTML locally and open in a current browser with JavaScript enabled. Some mail and file previews suppress scripts. No external assets are fetched.
 - **Many plates.** The application holds the study and embedded data in memory. The number of pairwise comparisons grows quadratically. Split very large projects by independent experiment or comparable group, retaining all matched pairs and units within a run.
-- **Unexpected assay direction.** The viability interpretation assumes higher raw readings indicate higher viability. For inverse assays or an unconfirmed measurement scale, keep the raw QC separate until the assay definition has been checked.
+- **Unexpected assay direction.** The viability interpretation assumes higher raw readings indicate higher viability. For inverse assays or an unconfirmed measurement scale, confirm the assay definition before pairing.
 
 A replay from `study.tsv` uses expanded maps. Supply the same `--reference`, title and non-default QC options again. All input and output fingerprints are available for comparison. Timestamps, report metadata and input paths can change on rerun.

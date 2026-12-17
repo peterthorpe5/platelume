@@ -70,7 +70,9 @@ const tabs = [
   "Wells",
   "Layout editor",
   "Methods & data",
+  "Study overview",
 ];
+const tabOrder = [0, 7, 1, 2, 3, 4, 5, 6];
 function download(name, text, type = "text/tab-separated-values") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const link = document.createElement("a");
@@ -217,6 +219,17 @@ function showWell(w, lock = false) {
        ${line("Plate position", w.block)}${line("Assignment", annotation || w.role)}
        ${line("Signal / DMSO", pct(w.pct_dmso))}${line("Robust z, raw", fmt(w.raw_robust_z, 2))}
        ${line("Source cell", w.cell || "Absent")}${line("QC", nice(w.flags) || "No flags")}`;
+  const index = D.curves.findIndex((c) => subset(w, c));
+  if (index >= 0) {
+    const open = document.createElement("button");
+    open.id = "wellCurve";
+    open.textContent = "View dose profile →";
+    open.onclick = () => {
+      profileIndex = index;
+      switchTab(2);
+    };
+    $("inspect").append(open);
+  }
   $("resetWell").onclick = () => {
     pinned = !pinned;
     picked = w.well;
@@ -253,6 +266,8 @@ function mapCard(p, data) {
     const tip = [
       w.well + "   " + fmt(w.raw, 3) + " " + signalUnit(),
       w.compound || w.role,
+      w.dose_um ? String(w.dose_um) + " µM" : "",
+      pct(w.pct_dmso) + " DMSO",
       nice(w.flags),
     ]
       .filter(Boolean)
@@ -279,7 +294,7 @@ function mapCard(p, data) {
           `<button data-metric="${k}" aria-pressed="${metric === k}" ${k === "pct_dmso" && !p.denominator ? "disabled" : ""}>${label}</button>`,
       )
       .join("")}</div></div>
-    <p class="sub">Hover to inspect a well. Click to pin it. ${metric === "raw" ? "The colour scale is shared across reads of this assay." : layout ? "Colours show the roles in the supplied map." : "Colours span 0–150%. Values retain their full range."}</p>
+    <p class="sub">Hover to inspect a well. Click to pin or use the arrow keys. ${metric === "raw" ? "The colour scale is shared across reads of this assay." : layout ? "Colours show the roles in the supplied map." : "Colours span 0–150%. Values retain their full range."}</p>
     ${svg}<div class="legend">${legend}<span><i class="key outline"></i>QC flag</span></div>
     <div class="row separate"><small>${nr} rows × ${cols} columns</small><button id="svgMap">Save map as SVG ↓</button></div></article>`;
 }
@@ -353,7 +368,7 @@ function plateView() {
         ${!raw ? line("Mean DMSO", fmt(p.dmso_mean) + " " + signalUnit()) + line("Z′", fmt(p.z_prime, 3)) : ""}
         <button class="separate" id="seeFlags" style="padding:7px 12px">Review flagged wells</button></article></aside></div>
         <article class="panel">${description("Acquisitions", "Select a read to inspect its map. Flags are advisory and retain the original values.")}
-        ${table(plates, [["plate_id", "Read", (v) => `<button data-plate="${plates.findIndex((a) => a.plate_id === v)}">${esc(v)}</button>`], ["assay", "Assay"], ["cell_line", "Cell line"], ["repeat_type", "Repeat"], ["test_id", "Test"], ["time", "Time"], numberColumn("n", "Valid"), numberColumn("minimum", "Min"), numberColumn("median", "Median"), numberColumn("maximum", "Max"), numberColumn("flagged", "Flagged"), numberColumn("dmso_mean", "DMSO mean"), numberColumn("z_prime", "Z′", 3), ["status", "Status"]])}</article>
+        ${table(plates, [["plate_id", "Read", (v) => `<button data-plate="${plates.findIndex((a) => a.plate_id === v)}">${esc(v)}</button>`], ["assay", "Assay"], ["cell_line", "Cell line"], ["repeat_type", "Repeat", (v) => esc(nice(v) || "Unspecified")], ["randomised", "Randomised"], ["test_id", "Test"], ["time", "Time"], numberColumn("n", "Valid"), numberColumn("minimum", "Min"), numberColumn("median", "Median"), numberColumn("maximum", "Max"), numberColumn("flagged", "Flagged"), numberColumn("dmso_mean", "DMSO mean"), numberColumn("z_prime", "Z′", 3), ["status", "Status"]])}</article>
         <article class="panel">${description("Spatial patterns", "Row and column medians include all numeric readings. Position and dose can coincide, so no spatial correction is applied.")}
         <div class="duo"><div>${spatialPlot("row")}</div><div>${spatialPlot("column")}</div></div></article>
         <article class="panel">${description("Reader settings", p.sheet + " · " + (p.date || "Date unavailable") + " " + p.time + " · " + (checks.length ? checks.length + " settings differ across reads or from the reference." : changes.length ? "No differences detected in the compared fields." : "No embedded protocol available."))}
@@ -380,7 +395,18 @@ function plateView() {
   $("map").onclick = (e) => {
     if (e.target.dataset.well) showWell(findWell(e.target.dataset.well), true);
   };
-  showWell(findWell(picked) || low[0] || flagged[0] || data[0]);
+  const initial = findWell(picked) || low[0] || flagged[0] || data[0];
+  showWell(initial);
+  $("map").setAttribute("tabindex", "0");
+  $("map").onkeydown = (e) => {
+    const width = p.size === 384 ? 24 : 12;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -width, ArrowDown: width }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const i = data.indexOf(findWell(picked) || initial);
+    const w = data[i + step];
+    if (w && (Math.abs(step) !== 1 || w.row === data[i].row)) showWell(w, true);
+  };
 }
 function protocolTable(data) {
   return table(data, [
@@ -437,7 +463,7 @@ function compareView() {
       ["Median change", fmt(c.median_delta), "Second − first, " + unit],
       ["Lower in second", diff.filter((r) => r.change < 0).length, "Well count"],
     ]) +
-    `<div class="grid"><article class="panel">${description("Read agreement", "The dashed line marks equal readings. Hover for both values.")}
+    `<div class="grid"><article class="panel">${description("Read agreement", "The dashed line marks equal readings. Hover for both values or click to inspect the second read.")}
     ${axes({ id: "scatter", title: "Raw agreement", xlab: "First read (" + unit + ")", ylab: "Second read (" + unit + ")", points: pts, diagonal: true, height: 425 })}
     <div class="legend">${key(ink, "No flags") + key(orange, "Flag on either read")}</div></article>
     <article class="panel">${description("Largest changes", "Sorted by absolute difference in " + unit + ".")}
@@ -446,6 +472,14 @@ function compareView() {
     <article class="panel">${description("All comparisons", "Address comparisons use raw signal. Treatment comparisons use median % DMSO by compound and dose within a group.")}
     ${table(D.agreement.slice(0, 500), [["first", "First"], ["second", "Second"], ["match", "Match"], numberColumn("n", "Pairs"), numberColumn("pearson", "Pearson", 3), numberColumn("spearman", "Spearman", 3), numberColumn("median_delta", "Median change")])}
     ${D.agreement.length > 500 ? "Showing the first 500 comparisons. Export the full table from Methods & data." : ""}</article>`;
+  $("scatter").onclick = (e) => {
+    const i = e.target.dataset.point;
+    if (i === undefined) return;
+    plateIndex = plates.findIndex((p) => p.plate_id === c.second);
+    picked = pairs[i][1].well;
+    pinned = true;
+    switchTab(0);
+  };
   $("comparison").onchange = (e) => {
     compareIndex = Number(e.target.value);
     compareView();
@@ -669,8 +703,7 @@ function editorView() {
         <aside><article class="panel"><h2>Assign wells</h2><form id="assign" class="mapForm">
         <label for="range">Destination wells</label><input id="range" placeholder="A1:H1 B2 B3" required autocomplete="off">
         <label for="role">Role</label><select id="role">${roleList.map((k) => `<option>${k}</option>`).join("")}</select>
-        <div id="compoundInfo"><label for="nameMode">Compound identity</label>
-        <select id="nameMode"><option value="manual">Use one compound ID</option>${p.size === 384 ? '<option value="blocks">96-well IDs in contiguous blocks</option><option value="interleaved">96-well IDs in alternating wells</option>' : ""}</select>
+        <div id="compoundInfo"><label for="compoundName">Compound ID from your records</label>
         <input id="compoundName" aria-label="Compound ID" placeholder="Compound ID">
         <label for="dose">Dose (µM)</label><input type="number" min="0" step="any" id="dose" placeholder="Positive concentration">
         <label for="source">Source plate (optional)</label><input id="source"></div>
@@ -679,7 +712,7 @@ function editorView() {
         <button class="primary" id="applyRole" type="submit">Apply assignment</button></form></article>
         <article class="panel copy"><h3>Use the downloaded map</h3>
         <p>For a shared map, pass the file to <code>--layout</code>. For different designs, set <code>layout</code> in the relevant study row and clear <code>map_sheet</code>.</p>
-        <p>Assign one dose at a time. The 96-well options derive source IDs from destination coordinates. Check the transfer order first.</p></article></aside></div>`;
+        <p>Assign one compound and dose at a time. A source coordinate can be used as the compound ID only when your records define it that way.</p></article></aside></div>`;
   function paint() {
     let svg = svgStart("editPlate", 754, step * nr + 38, "Editable destination plate");
     for (let i = 0; i < cols; i++) svg += textAt(36 + (i + 0.5) * step, 19, i + 1);
@@ -725,8 +758,6 @@ function editorView() {
   }
   function updateRole() {
     $("compoundInfo").hidden = !["control", "sample", "positive"].includes($("role").value);
-    $("nameMode").hidden = $("role").value !== "sample";
-    $("compoundName").hidden = $("role").value === "sample" && $("nameMode").value !== "manual";
   }
   $("draftGrid").onclick = (e) => {
     const w = e.target.dataset.address;
@@ -737,43 +768,34 @@ function editorView() {
   };
   $("range").oninput = updateSelection;
   $("role").onchange = updateRole;
-  $("nameMode").onchange = updateRole;
   $("assign").onsubmit = (e) => {
     e.preventDefault();
     if (!selected.size) return;
-    const role = $("role").value,
-      mode = role === "sample" ? $("nameMode").value : "manual";
+    const role = $("role").value;
     const needs = !$("compoundInfo").hidden;
     const dose = needs && $("dose").value !== "" ? Number($("dose").value) : null;
     const name = $("compoundName").value.trim();
-    if (needs && mode === "manual" && (!name || /^[=+@-]/.test(name))) {
+    if (
+      needs &&
+      (!name || /^[=+@-]|^(dmso|unknown|tbc|tbd|n\/?a|nan|none|unassigned|\?)$/i.test(name))
+    ) {
       $("previewSelection").textContent = "Enter a valid compound ID.";
       return;
     }
-    if (
-      (needs && role !== "positive" && !(dose > 0)) ||
-      (dose !== null && (!ok(dose) || dose > 1e12))
-    ) {
+    if ((needs && !(dose > 0)) || (dose !== null && (!ok(dose) || dose > 1e12))) {
       $("previewSelection").textContent = "Enter a valid positive dose in µM.";
       return;
     }
     draft.history.push(draft.map);
-    draft.map = draft.map.map((w, i) => {
+    draft.map = draft.map.map((w) => {
       if (!selected.has(w.well)) return w;
-      const r = Math.floor(i / cols),
-        c = i % cols;
-      const source =
-        mode === "manual"
-          ? ""
-          : String.fromCharCode(65 + (mode === "blocks" ? r % 8 : Math.floor(r / 2))) +
-            (1 + (mode === "blocks" ? c % 12 : Math.floor(c / 2)));
       return {
         well: w.well,
         role,
-        compound: needs ? source || name : role === "dmso" ? "DMSO" : "",
+        compound: needs ? name : role === "dmso" ? "DMSO" : "",
         dose_um: dose,
         source_plate: needs ? $("source").value.trim() : "",
-        source_well: source,
+        source_well: needs && name === w.compound ? w.source_well : "",
         well_note: $("reason").value.trim(),
       };
     });
@@ -909,16 +931,182 @@ function wellsView(onlyFlags = false) {
     };
   update();
 }
+
+let overviewIndex = 0;
+function overviewView() {
+  const conditions = Array.from(
+    new Map(D.doses.map((d) => [JSON.stringify([d.group, d.assay]), d])).values(),
+  );
+  const condition = conditions[overviewIndex];
+  const profiles = D.curves.filter(
+    (c) => c.group === condition?.group && c.assay === condition?.assay,
+  );
+  const series = D.doses.filter(
+    (d) => d.group === condition?.group && d.assay === condition?.assay,
+  );
+  const levels = unique(series.map((d) => d.dose_um)).sort((a, b) => a - b);
+  const points = new Map(series.map((d) => [JSON.stringify([d.compound, d.role, d.dose_um]), d]));
+  const lookup = (c, dose) => points.get(JSON.stringify([c.compound, c.role, dose]));
+  const lowCount = D.paired.filter((r) => r.status === "low_viability_signal").length;
+  main.innerHTML =
+    stats([
+      [
+        "Acquisitions",
+        plates.length,
+        plates.filter((p) => p.status === "review").length + " with review notes",
+      ],
+      [
+        "Measured wells",
+        fmt(D.wells.filter((w) => ok(w.raw)).length),
+        fmt(D.wells.length) + " physical wells",
+      ],
+      [
+        "Sample IDs",
+        unique(D.curves.filter((c) => c.role === "sample").map((c) => c.compound)).length,
+        "Distinct names in metadata",
+      ],
+      [
+        "High DMSO CV",
+        plates.filter((p) => p.dmso_cv_pct > run.policy.cv_limit).length,
+        "Above " + run.policy.cv_limit + "%",
+      ],
+      [
+        "Low viability",
+        D.paired.length ? fmt(lowCount) : "—",
+        D.paired.length
+          ? "Matched rows below " + run.policy.viability_floor + "%"
+          : "No linked plates",
+      ],
+    ]) +
+    `<div class="grid">
+  <article class="panel">${description("Response by concentration", "Each cell shows mean signal as % DMSO. Choose a compound to inspect its curve. A low signal can reflect reduced viability.")}
+  ${
+    condition
+      ? `<div class="toolbar"><div><label for="condition">Group / assay</label><select id="condition">${options(
+          conditions.map((d) => d.group + " / " + d.assay),
+          overviewIndex,
+        )}</select></div>
+  <div><label for="compoundFind">Compound</label><input type="search" id="compoundFind" placeholder="Filter names"></div>
+  <div><label for="order">Order by</label><select id="order"><option>Compound ID</option><option>Lowest signal</option><option>Highest minimum</option></select></div></div>
+  <div class="legend"><span>0%</span><div class="ramp" style="background:linear-gradient(90deg,${colour.join(",")})"></div><span>150%+</span>${key("#f2f5f6", "Missing")}${key("#bc4932", "Low paired viability")}</div>
+  <div id="heat"></div>
+  <div class="row separate"><small id="heatCount"></small><button id="heatExport">Export visible series ↓</button></div>`
+      : "<p>No sample or control series in this study.</p>"
+  }
+  </article>
+  <aside><article class="panel">${description("Acquisition maps", "Select a plate to inspect its wells. All maps share the 0–150% DMSO scale.")}
+  <div id="minis"></div><div class="row separate"><button id="miniPrev">Previous</button><small id="miniCount"></small><button id="miniNext">Next</button></div></article></aside></div>`;
+  let start = 0;
+  function minis() {
+    $("minis").innerHTML = plates
+      .slice(start, start + 8)
+      .map((p, i) => {
+        const cols = p.size === 384 ? 24 : 12;
+        return `<button class="mini" data-mini="${start + i}"><span>${esc(p.plate_id)}</span><svg viewBox="0 0 ${cols * 10} ${(p.size / cols) * 10}" aria-hidden="true">${byPlate
+          .get(p.plate_id)
+          .map(
+            (w, j) =>
+              `<circle cx="${(j % cols) * 10 + 5}" cy="${Math.floor(j / cols) * 10 + 5}" r="4" fill="${ok(w.pct_dmso) ? ramp(w.pct_dmso / 150) : "#e3eaea"}"/>`,
+          )
+          .join("")}</svg><small>CV ${pct(p.dmso_cv_pct)} · ${p.flagged} flagged</small></button>`;
+      })
+      .join("");
+    $("miniCount").textContent =
+      `${start + 1}–${Math.min(start + 8, plates.length)} of ${plates.length}`;
+    $("miniPrev").disabled = !start;
+    $("miniNext").disabled = start + 8 >= plates.length;
+    main.querySelectorAll("[data-mini]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          plateIndex = +b.dataset.mini;
+          pinned = false;
+          picked = "";
+          metric = "pct_dmso";
+          switchTab(0);
+        }),
+    );
+  }
+  $("miniPrev").onclick = () => {
+    start -= 8;
+    minis();
+  };
+  $("miniNext").onclick = () => {
+    start += 8;
+    minis();
+  };
+  minis();
+  if (!condition) return;
+  function heatmap() {
+    const filter = $("compoundFind").value.toLowerCase(),
+      order = $("order").selectedIndex;
+    const visible = profiles.filter((c) => c.compound.toLowerCase().includes(filter));
+    visible.sort((a, b) => {
+      if (!order) return a.compound.localeCompare(b.compound, "en-GB", { numeric: true });
+      if (a.minimum_pct == null || b.minimum_pct == null)
+        return Number(a.minimum_pct == null) - Number(b.minimum_pct == null);
+      return (a.minimum_pct - b.minimum_pct) * (order === 1 ? 1 : -1);
+    });
+    const rowCap = Math.max(1, Math.min(500, Math.floor(25000 / levels.length)));
+    const subset = visible.slice(0, rowCap);
+    $("heat").innerHTML =
+      `<div class="scroll"><table><thead><tr><th>Compound</th>${levels.map((d) => `<th>${d} µM</th>`).join("")}</tr></thead><tbody>${subset
+        .map((c) => {
+          const index = D.curves.indexOf(c);
+          return `<tr><td><button data-series="${index}">${esc(c.compound)}${c.role === "control" ? " · control" : ""}</button></td>${levels
+            .map((d) => {
+              const point = lookup(c, d),
+                v = point?.pct_dmso;
+              const tip =
+                c.compound +
+                " · " +
+                d +
+                " µM\n" +
+                pct(v) +
+                " · " +
+                (point?.units_valid || 0) +
+                " units\n" +
+                nice(point?.pair_status || "No data");
+              return `<td><button data-tip="${esc(tip)}" data-series="${index}" style="background:${ok(v) ? ramp(v / 150) : "#f2f5f6"};color:${ok(v) && v < 64 ? "#fff" : "#102c33"}" class="${point?.pair_status.includes("low_viability_signal") ? "lowPair" : ""}">${fmt(v)}</button></td>`;
+            })
+            .join("")}</tr>`;
+        })
+        .join("")}</tbody></table></div>`;
+    $("heatCount").textContent = `${subset.length} of ${visible.length} matching profiles`;
+    $("heatExport").disabled = !subset.length;
+    $("heatExport").onclick = () =>
+      tsv(
+        "response_matrix",
+        subset.flatMap((c) => levels.map((d) => lookup(c, d)).filter(Boolean)),
+      );
+    $("heat")
+      .querySelectorAll("[data-series]")
+      .forEach(
+        (b) =>
+          (b.onclick = () => {
+            profileIndex = +b.dataset.series;
+            switchTab(2);
+          }),
+      );
+  }
+  $("order").onchange = heatmap;
+  $("compoundFind").oninput = heatmap;
+  $("condition").onchange = (e) => {
+    overviewIndex = +e.target.value;
+    overviewView();
+  };
+  heatmap();
+}
+
 function methodsView() {
   const t = run.policy;
   main.innerHTML = `<article class="panel copy"><h2>Analysis record</h2>
-      <p>${esc(run.generated_utc)}  /  Python ${esc(run.python)}  /  PlateLume ${esc(run.version)}</p>
+      <p>${esc(run.generated_utc)}  /  ${esc(run.engine || "Python " + run.python)}  /  PlateLume ${esc(run.version)}</p>
       <h3>Raw measurements</h3><p>Missing and unreadable signals remain empty. A near-floor flag marks signals below ${pct(100 * t.low_fraction)} of a positive plate median. Absolute robust z scores of at least ${t.robust_limit} are flagged using 1.4826 × MAD. All numeric readings contribute to spatial summaries. An edge shift beyond ±${t.edge_limit}% prompts review.</p>
-      <h3>Plate controls</h3><p>Signal is 100 × raw / arithmetic mean of valid DMSO wells on the same plate. A positive mean and at least ${t.min_dmso} readings are required. DMSO CV above ${t.cv_limit}% and Z′ below ${t.z_limit} prompt review. Z′ requires one lower-signal positive condition with at least two valid measurements. Flags do not exclude values. The role exclude suppresses a well’s normalised values.</p>
+      <h3>Plate controls</h3><p>Signal is 100 × raw / arithmetic mean of valid DMSO wells on the same plate. A value of 100% equals the vehicle mean. Values below 100% represent lower signal. A positive mean and at least ${t.min_dmso} readings are required. DMSO CV above ${t.cv_limit}% and Z′ below ${t.z_limit} prompt review. Lower CV indicates more consistent vehicle readings. Higher Z′ indicates better separation relative to control spread. Z′ requires one lower-signal positive condition with at least two valid measurements. Flags do not exclude values. The role exclude suppresses a well’s normalised values.</p>
       <h3>Interpretation</h3><p>Technical wells are collapsed by median within each unit. Doses show the arithmetic mean across units. A group determines which profiles can be combined. Viability uses its own DMSO mean, with a review threshold of ${t.viability_floor}%. HiBiT is never divided by viability. Reduced luminescence alone cannot establish target degradation.</p>
       <p>Curve fitting requires at least six distinct positive concentrations and a supported descending response. PCA uses complete, centred and scaled compound profiles. All methods and limitations are documented in the software manual.</p>
-      </article><article class="panel">${description("Export data", "The offline report contains the analysis tables. All downloads are tab separated.")}
-      <div class="toolbar">${run.tables.map((k) => `<button data-table="${esc(k)}">${esc(k)}.tsv ↓</button>`).join("")}</div>
+      </article><article class="panel">${description("Export data", "The offline report contains the analysis tables. Tables download as TSV. The run record includes settings, file hashes and design decisions.")}
+      <div class="toolbar"><button id="runRecord">run.json ↓</button>${run.tables.map((k) => `<button data-table="${esc(k)}">${esc(k)}.tsv ↓</button>`).join("")}</div>
       <div class="separate"><button id="exportMap">Export selected layout ↓</button><p class="sub">${esc(plate().plate_id)}. Edit the map in a separate copy and rerun the analysis. Only confirmed DMSO wells should use the dmso role.</p></div>
       </article><article class="panel"><h2>Source fingerprints</h2>${table(run.inputs, [
         ["file", "File"],
@@ -927,6 +1115,8 @@ function methodsView() {
   main
     .querySelectorAll("[data-table]")
     .forEach((b) => (b.onclick = () => tsv(b.dataset.table, D[b.dataset.table])));
+  $("runRecord").onclick = () =>
+    download("run.json", JSON.stringify(run, null, 2) + "\n", "application/json");
   $("exportMap").onclick = exportMap;
 }
 function choosePlate(index) {
@@ -942,8 +1132,10 @@ function switchTab(index, flags = false) {
   $("plate").value = String(plateIndex);
   document
     .querySelectorAll("nav button")
-    .forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
-  [plateView, compareView, profileView, pcaView, wellsView, editorView, methodsView][index](flags);
+    .forEach((b, i) => b.setAttribute("aria-pressed", String(tabOrder[i] === index)));
+  [plateView, compareView, profileView, pcaView, wellsView, editorView, methodsView, overviewView][
+    index
+  ](flags);
   window.scrollTo(0, 0);
 }
 $("title").textContent = document.title = run.title;
@@ -967,8 +1159,29 @@ $("plate").innerHTML = options(
 );
 $("plate").onchange = (e) => choosePlate(+e.target.value);
 $("export").onclick = () => tsv("wells", D.wells);
-$("tabs").innerHTML = tabs.map((t) => `<button>${esc(t)}</button>`).join("");
-[...$("tabs").children].forEach((b, i) => (b.onclick = () => switchTab(i)));
+const caveats = [];
+const assumed = plates.filter((p) => p.repeat_type === "assumed_biological");
+if (assumed.length)
+  caveats.push(
+    "n1 and n2 are assumed to be independent biological replicates for " +
+      assumed.length +
+      " acquisitions. Confirm before interpreting between-unit variation.",
+  );
+const unknown = plates.filter((p) => p.randomised === "unknown").length;
+if (unknown)
+  caveats.push(
+    "Randomisation is unconfirmed for " +
+      unknown +
+      " of " +
+      plates.length +
+      " acquisitions. These are assumed non-randomised.",
+  );
+if (plates.some((p) => p.randomised !== "yes"))
+  caveats.push("Dose and well position may coincide. Check the layout for spatial effects.");
+if (caveats.length)
+  $("designNote").innerHTML = note("Design assumptions and cautions", caveats.join(" "), true);
+$("tabs").innerHTML = tabOrder.map((i) => `<button>${esc(tabs[i])}</button>`).join("");
+[...$("tabs").children].forEach((b, i) => (b.onclick = () => switchTab(tabOrder[i])));
 document.addEventListener("pointermove", (e) => {
   const tip = $("tip"),
     value = e.target.dataset?.tip;

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>PlateLume · Plate analysis</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<section id="start">
+<header><div class="wrap bar">
+<div class="brand"><svg width="33" height="33" viewBox="0 0 33 33" aria-hidden="true">
+<rect width="33" height="33" rx="9" fill="#105652"/><circle cx="10.5" cy="10.5" r="4.2" fill="#95e5ce"/><circle cx="22.5" cy="10.5" r="4.2" fill="#e9b76c"/><circle cx="10.5" cy="22.5" r="4.2" fill="#e7f6ec"/><circle cx="22.5" cy="22.5" r="4.2" fill="#52b4a9"/>
+</svg>PlateLume</div>
+<span class="version">v@@VERSION@@</span><div class="spacer"></div>
+<span class="privacy"><span></span>Local processing</span>
+<button id="guide">File guide</button>
+</div></header>
+<main class="wrap">
+<section id="hero">
+<svg id="art" viewBox="0 0 530 282" aria-hidden="true"></svg>
+<div><div class="caps">Endpoint assays &nbsp; / &nbsp; 96 and 384 wells</div>
+<h1>Explore your plates</h1>
+<p>Check each acquisition, compare compound responses and save an interactive report. Your files stay on this device.</p>
+<button id="demo">Try the paired demo <span>→</span></button>
+<small>8 synthetic plates · HiBiT and viability</small></div>
+</section>
+<div class="row sectionTitle"><h2>Study files</h2><div class="toolbar"><button id="folderButton">Use folder paths</button><button id="clear">Clear</button></div></div>
+<div id="pathBox" class="panel" hidden>
+<h3>Choose a study folder</h3>
+<p>Grant access to a folder, then paste paths to files inside it, one per line. Use a full path including the selected folder name, or a path relative to that folder. Include any external layout files with the metadata.</p>
+<input type="file" webkitdirectory multiple id="folder" aria-label="Study folder">
+<div class="two"><label>Metadata paths<textarea id="metaPaths" placeholder="design.xlsx"></textarea></label>
+<label>Reader paths<textarea id="rawPaths" placeholder="reads/plate01.xlsx"></textarea></label></div>
+<button id="resolve" class="primary">Use these files</button>
+</div>
+<div class="two" id="zones">
+<section class="panel drop" id="metazone">
+<div class="row"><h3><span class="ord">01</span>Metadata</h3><span class="types">XLSX · TSV</span></div>
+<p>A Plates workbook, shared well map or study table with its layouts.</p>
+<button id="pickMeta" class="dropbox"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M3 14h18"/></svg><span>Drop metadata or <u>choose files</u></span></button>
+<input type="file" multiple accept=".xlsx,.tsv" id="metadata" hidden>
+<div class="files" id="metaList"></div>
+</section>
+<section class="panel drop" id="rawzone">
+<div class="row"><h3><span class="ord">02</span>Reader exports</h3><span class="types">XLSX · TSV</span></div>
+<p>One or more raw endpoint workbooks or well-level signal tables.</p>
+<button id="pickRaw" class="dropbox"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path stroke-linecap="round" stroke-width="3" d="M7 9.5h.01M12 9.5h.01M17 9.5h.01M7 14.5h.01M12 14.5h.01M17 14.5h.01"/></svg><span>Drop reader exports or <u>choose files</u></span></button>
+<input type="file" multiple accept=".xlsx,.tsv" id="raw" hidden>
+<div class="files" id="rawList"></div>
+</section>
+</div>
+<details class="panel" id="settings">
+<summary>Study title, protocol and QC thresholds</summary>
+<div class="two"><label>Report title<input id="reportTitle" type="text" maxlength="180" placeholder="Endpoint plate review"></label>
+<label>Optional HiBiT reference protocol<input type="file" id="protocol" accept=".xlsx"></label></div>
+<div id="limits"></div><button id="resetLimits">Restore defaults</button>
+</details>
+<div id="problem" role="alert" hidden><b>Analysis stopped</b><p id="reason"></p><button id="fix">Check metadata requirements</button></div>
+<div class="runbox row"><div><b id="status" aria-live="polite">Select both file types to begin</b>
+<div class="muted">Every plate needs explicit DMSO positions and complete well assignments.</div></div>
+<button id="run" class="primary" disabled>Analyse study &nbsp; →</button></div>
+<details class="panel help" id="help">
+<summary>File guide and templates</summary>
+<div class="two"><div>
+<h3>Map the physical wells</h3>
+<p>Supply every well from A1 to H12 or P24 once. A shared <b>Layout</b> sheet or TSV applies to all the selected reads. Each treated well needs an explicit compound ID and a positive <code>dose_um</code> in µM. Source coordinates alone cannot supply IDs.</p>
+<table><thead><tr><th>well</th><th>role</th><th>compound</th><th>dose_um</th></tr></thead><tbody>
+<tr><td>A1</td><td>dmso</td><td>DMSO</td><td>0</td></tr>
+<tr><td>A2</td><td>sample</td><td>Example X</td><td>2.5</td></tr>
+<tr><td>A3</td><td>control</td><td>Reference Y</td><td>1.25</td></tr></tbody></table>
+<p>Illustrative rows only. Mark each confirmed vehicle well <code>dmso</code>, with a blank or zero dose. Set unused positions to <code>blank</code> or deliberate omissions to <code>exclude</code>. Use <code>positive</code> for one named low-signal reference condition with a dose.</p>
+<div class="toolbar"><button id="map96">Blank 96 TSV ↓</button><button id="map384">Blank 384 TSV ↓</button></div>
+</div><div>
+<h3>Describe each acquisition</h3>
+<p>For multiple designs, use one <b>Plates</b> workbook or study TSV. Give one row per acquisition with <code>file</code>, <code>sheet</code>, <code>plate_id</code> and either <code>map_sheet</code> in the workbook or <code>layout</code> referencing a selected map file. Keep filenames unique. Raw TSV needs <code>well</code> and <code>raw</code>, optionally <code>plate_id</code> and <code>size</code>.</p>
+<p>Use <code>group</code> for a condition and <code>unit</code> for an independent sample. Technical repeats share both. Set <code>repeat_type</code> to biological, technical, reread or single. Otherwise a matching n1/n2 pair is assumed biological. Unknown randomisation is treated as non-randomised. Specify <code>randomised</code> as yes or no to confirm.</p>
+<p>Pair <code>hibit</code> and <code>viability</code> assays with the same <code>pair</code>, group and unit. Each plate uses its own DMSO mean. Reduced signal alone cannot establish target degradation.</p>
+</div></div>
+<div class="samplebar"><b>Example files</b><span>Use both synthetic workbooks together to test the import.</span>
+<div class="toolbar"><button id="exampleMeta">Example metadata ↓</button><button id="exampleRaw">Example reader ↓</button><button id="sample">Load both</button></div></div>
+</details>
+<noscript>Enable JavaScript in a current browser to use PlateLume.</noscript>
+<footer>Offline analysis &nbsp; / &nbsp; Inputs are held in memory. Save the report before closing this window.</footer>
+</main></section>
+<section id="result" hidden>
+<div class="resultbar"><button id="back">← Study files</button><span id="done"></span><div class="spacer"></div><button id="save">Save HTML report ↓</button></div>
+<iframe id="report" title="Interactive study report"></iframe>
+</section>
+<script id="config" type="application/json">@@CONFIG@@</script>
+<script>@@SCRIPT@@</script>
+</body></html>

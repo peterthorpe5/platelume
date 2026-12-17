@@ -28,11 +28,13 @@ def test_transfer(pattern, control, a2, low, middle):
     """Cover source A1, A2 and H12 in both 96-to-384 transfer conventions."""
     data = make_map(size=384, dmso=[control], pattern=pattern, doses=[10, 5, 2.5])
     assert data[control.split(":")[0]]["role"] == "dmso"
-    assert data["A1"]["dose_um"] == 10 and data[a2]["compound"] == "A2"
+    assert data["A1"]["dose_um"] == 10 and data[a2]["source_well"] == "A2"
     assert data[low]["dose_um"] == 2.5 and data[middle]["dose_um"] == 5
-    assert data["P24"]["compound"] == "H12"
+    assert data["P24"]["source_well"] == "H12"
+    assert not data["A1"]["compound"]
     assert (
-        len({(w["compound"], w["dose_um"]) for w in data.values() if w["role"] == "sample"}) == 288
+        len({(w["source_well"], w["dose_um"]) for w in data.values() if w["role"] == "sample"})
+        == 288
     )
 
 
@@ -69,7 +71,7 @@ def test_invalid_roles(tmp_path, row):
 
 
 def test_shared_map(tmp_path, workbook):
-    """Allow partial maps while preserving the per-acquisition defaults."""
+    """Allow inspection of draft maps before the analysis gate."""
     file = tmp_path / "map.tsv"
     file.write_text("well\trole\tcompound\tdose_um\nA1\tDMSO\t\t\nB1\tsample\tC001\t0.5\n")
     first, second = study(files=[workbook], layout=file)

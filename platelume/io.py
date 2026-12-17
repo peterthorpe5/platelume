@@ -21,7 +21,7 @@ LOG = logging.getLogger(__name__)
 SHAPES = {96: (8, 12), 384: (16, 24)}
 ROLES = ("unassigned", "dmso", "sample", "control", "positive", "blank", "exclude")
 MAP_FIELDS = ("well", "role", "compound", "dose_um", "source_plate", "source_well", "well_note")
-DESCRIPTORS = ("cell_line", "time_h", "batch", "repeat_type", "plate_note")
+DESCRIPTORS = ("cell_line", "time_h", "batch", "repeat_type", "randomised", "plate_note")
 FIELDS = (
     "file",
     "sheet",
@@ -80,6 +80,7 @@ class Plate:
     time_h: float | None = None
     batch: str = ""
     repeat_type: str = ""
+    randomised: str = "unknown"
     plate_note: str = ""
 
 

@@ -36,10 +36,9 @@ def test_argv(monkeypatch, capsys):
 @pytest.mark.parametrize(
     "args",
     [
-        ["--input", "file.tsv", "--top-left-um", "3"],
+        ["--input", "file.tsv", "--layout", "map.tsv"],
         ["--demo", "--reference", "test.xlsx"],
         ["--demo", "--layout", "map.tsv"],
-        ["--input", "file.tsv", "--layout", "map.tsv", "--dmso-wells", "A1"],
         ["--input", "bad.tsv"],
         ["--manifest", "missing.tsv"],
         ["--demo", "--cv-limit", "0"],
@@ -112,16 +111,15 @@ def test_render_escapes(tmp_path):
 
 
 def test_partial_input(tmp_path, simple):
-    """Keep unmapped wells and absent addresses with valid local denominators."""
+    """Reject a partial design, even if enough controls are present."""
     out = tmp_path / "sparse"
+    layout = tmp_path / "layout.tsv"
+    layout.write_text("well\trole\nA1\tdmso\nB1\tdmso\nC1\tdmso\n")
     assert (
-        cli.main(argv=["--input", str(simple), "--dmso-wells", "A1:C1", "--output-dir", str(out)])
-        == 0
+        cli.main(argv=["--input", str(simple), "--layout", str(layout), "--output-dir", str(out)])
+        == 2
     )
-    (qc,) = records(path=out / "plate_qc.tsv")
-    assert qc["missing"] == "92" and "Partial map" in qc["warnings"]
-    wells = records(path=out / "wells.tsv")
-    assert len(wells) == 96 and wells[1]["pct_dmso"] == "75.0" and not wells[2]["pct_dmso"]
+    assert not out.exists()
 
 
 @pytest.mark.e2e
@@ -130,7 +128,17 @@ def test_raw_reader_cli(workbook, tmp_path):
     """Run a separate Python process from Excel file to offline report and TSVs."""
     out = tmp_path / "raw"
     result = subprocess.run(
-        [sys.executable, "-m", "platelume", "--input", str(workbook), "--output-dir", str(out)],
+        [
+            sys.executable,
+            "-m",
+            "platelume",
+            "--input",
+            str(workbook),
+            "--layout",
+            str(workbook.with_name("layout.tsv")),
+            "--output-dir",
+            str(out),
+        ],
         capture_output=True,
         text=True,
         check=True,
@@ -151,8 +159,8 @@ def test_raw_reader_cli(workbook, tmp_path):
         "B23",
         "B24",
     }
-    assert all(not w["pct_dmso"] for w in wells)
-    assert not (out / "pca_scores.tsv").exists()
+    assert all(w["pct_dmso"] for w in wells)
+    assert (out / "pca_audit.tsv").exists()
     assert (out / "index.html").is_file() and not list(out.rglob("*.csv"))
 
 
@@ -166,16 +174,8 @@ def test_quadrants_replay(workbook, tmp_path):
             argv=[
                 "--input",
                 str(workbook),
-                "--pattern",
-                "blocks",
-                "--top-left-um",
-                "10",
-                "--bottom-left-um",
-                "5",
-                "--bottom-right-um",
-                "2.5",
-                "--dmso-wells",
-                "A13:H13",
+                "--layout",
+                str(workbook.with_name("layout.tsv")),
                 "--output-dir",
                 str(out),
             ]
@@ -185,7 +185,7 @@ def test_quadrants_replay(workbook, tmp_path):
     assert cli.main(argv=["--manifest", str(out / "study.tsv"), "--output-dir", str(replay)]) == 0
     for name in ["plate_qc", "wells", "doses", "curves"]:
         assert (out / f"{name}.tsv").read_bytes() == (replay / f"{name}.tsv").read_bytes()
-    assert len(records(path=out / "doses.tsv")) == 576
+    assert len(records(path=out / "doses.tsv")) == 584
     assert all(r["fit_status"] == "fewer_than_six_doses" for r in records(path=out / "curves.tsv"))
 
 

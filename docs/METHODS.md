@@ -4,7 +4,7 @@ The primary endpoint is the signal reported by the reader. PlateLume does not co
 
 ## Normalisation and controls
 
-For each acquisition, take the arithmetic mean **M** of numeric wells labelled `dmso`. Include measured zeros and any flagged numeric readings. No hidden outlier removal, clipping, blank subtraction, position correction or cross-plate rescaling takes place. Missing or unreadable DMSO values reduce the denominator count and trigger a warning. The default minimum is three numeric vehicle readings and M must be positive. A missing map gives raw QC only. Insufficient mapped controls block ratios. A map with only the DMSO positions still supports expressing individual signals relative to DMSO.
+For each acquisition, take the arithmetic mean **M** of numeric wells labelled `dmso`. Include measured zeros and any flagged numeric readings. No hidden outlier removal, clipping, blank subtraction, position correction or cross-plate rescaling takes place. Missing or unreadable DMSO values reduce the denominator count and trigger a warning. The default minimum is three numeric vehicle readings and M must be positive. An incomplete map, invalid treatment assignment, insufficient numeric DMSO readings or a non-positive control mean stops the entire study. No report is produced.
 
 For a numeric signal **x** in a non-excluded well, calculate the following values.
 
@@ -32,11 +32,11 @@ The following are editable software defaults for investigation. The lab should e
 | Edge shift | 100 × (outer-ring median / interior median − 1). Flag absolute values above 20%. Leave blank without a usable interior median or numeric edge. |
 | Spatial summaries | Use all measured wells, including labelled exclusions, for raw summaries by row, column, edge and contiguous half-row/half-column blocks. These regions have no implied treatment. |
 | Reader settings | Compare each recorded setting to the supplied HiBiT reference and compare embedded settings within assay. Retain reader values. Missing fields or different textual conventions can produce a warning. |
-| Missing assignments | A partial map triggers review once DMSO is assigned. Lack of assignment alone does not imply a missing measurement. |
+| Missing assignments | Every physical well must be assigned. A missing measurement may be retained under a known assignment. |
 
 Raw flag labels include `missing`, `overflow`, `formula`, `invalid`, `nonpositive`, `near_floor`, `low_raw` and `high_raw`. Several can apply at once. The count of flagged wells counts each position once. Known blanks and active positive controls may be expected to trigger these flags. A near-floor flag is relative to the plate distribution and does not establish the detector's physical limit.
 
-Where each concentration occurs in exactly one quadrant, concentration and position are confounded. A row or edge pattern could arise from the intended layout. The software therefore shows it without attempting to correct it. A single DMSO column cannot by itself distinguish a whole-plate gradient from treatment response. Inspect the control scatter, the physical map and independent repeats.
+When randomisation is unknown, the report warns that the study is assumed non-randomised. Confirmed non-randomised designs also receive a caution. Where each concentration occurs in exactly one quadrant, concentration and position are confounded. A row or edge pattern could arise from the intended layout. The software therefore shows it without attempting to correct it. A single DMSO column cannot by itself distinguish a whole-plate gradient from treatment response. Inspect the control scatter, the physical map and independent repeats.
 
 ## Comparing reads
 
@@ -44,7 +44,7 @@ For all pairs within assay and size, match non-excluded numeric raw readings on 
 
 ## Technical repeats and viability
 
-Within each group, assay, role, compound and dose, pool all usable normalised wells in the same `unit` by the median. Average those medians across measured units without weighting by technical well count. Report planned and measured counts, min, max and between-unit sample SD. For instance, two technical wells at 10 and 30 give 20 for that unit. A second independent unit at 80 gives an overall mean of 50. One unit yields no estimate of between-unit spread. The experimental unit is defined by the metadata. The software does not test statistical independence.
+Within each group, assay, role, compound and dose, pool all usable normalised wells in the same `unit` by the median. Average those medians across measured units without weighting by technical well count. Report planned and measured counts, min, max and between-unit sample SD. For instance, two technical wells at 10 and 30 give 20 for that unit. A second independent unit at 80 gives an overall mean of 50. One unit yields no estimate of between-unit spread. The experimental unit comes from explicit metadata or the provisional [n1/n2 rule](METADATA.md). The software cannot verify statistical independence.
 
 For paired assays, normalise each plate to its own DMSO. Within each declared pair, match exact role, compound ID and numeric µM dose. Aggregate technical wells by median within that pair and retain matches and unmatched observations. A missing numeric partner gives `missing_partner`, and a paired viability median below the configurable 70% default gives `low_viability_signal`. Otherwise the match is `paired`. No declared link gives `unpaired`. A normalised viability signal of 70% does not necessarily equal 70% viable cells. Verify how the viability assay scales and whether higher values mean more viable cells. Inverse and already normalised assays need separate handling. No ratio of HiBiT to viability is computed.
 
@@ -58,7 +58,7 @@ The optional estimate in `midpoint_um` is the **relative midpoint** of a descend
 bottom + (top − bottom) / (1 + (d / midpoint)^hill)
 ```
 
-PlateLume uses bounded, unweighted least squares on dose means. It fits log₁₀ midpoint between the smallest and largest tested log dose. Bottom is bounded at −50 to 200%, top at 0 to 300%, and Hill slope at 0.1 to 6. Initial bottom is the larger of zero and the minimum, initial top is the smaller of 250 and the maximum, initial log midpoint is the median log dose, and initial slope is one. The iteration budget is 5,000 function evaluations. Fit SE is a first-order transformation of the covariance estimate for log midpoint. It measures model uncertainty conditional on these dose means.
+PlateLume uses bounded, unweighted least squares on dose means. It fits log₁₀ midpoint between the smallest and largest tested log dose. Bottom is bounded at −50 to 200%, top at 0 to 300%, and Hill slope at 0.1 to 6. Initial bottom is the larger of zero and the minimum, initial top is the smaller of 250 and the maximum, initial log midpoint is the median log dose, and initial slope is one. The Python SciPy fit allows up to 5,000 function evaluations. The browser uses a bounded damped least-squares method with an analytic Jacobian and up to 300 iterations. Numerically marginal fits may differ. Use one engine consistently for a study and check uncertain cases in Python. Fit SE is a first-order transformation of the covariance estimate for log midpoint. It measures model uncertainty conditional on these dose means.
 
 | Status | Interpretation |
 |---|---|
@@ -75,4 +75,4 @@ The limits are conservative engineering choices for this version, with no claim 
 
 Within each group and assay, construct a matrix with sample compounds as rows and the union of measured or mapped sample doses as columns. Each entry is a mean across available unit medians, expressed as % DMSO. Exclude incomplete profiles and list them in `pca_audit.tsv`. No imputation takes place. Columns with a range ≤ 10⁻¹⁰ percentage points are omitted. Centre each remaining column and divide by its sample SD. The first two right singular vectors supply the loadings and matrix projection supplies the scores. Each component sign is oriented so its largest absolute loading is positive. Variance percentages use all squared singular values.
 
-The software requires three complete compounds, two variable columns and numerical rank of at least two. One raw signal per well is insufficient. If different series use incompatible concentration panels, give them distinct groups. Scores can reflect viability or position. PCA is descriptive and does not assign a mechanism, establish significance or estimate reproducibility.
+The software requires three complete compounds, two variable columns and numerical rank of at least two. Python uses NumPy SVD. The browser uses a one-sided Jacobi SVD and defers PCA with more than 128 variable concentrations to Python. One raw signal per well is insufficient. If different series use incompatible concentration panels, give them distinct groups. Scores can reflect viability or position. PCA is descriptive and does not assign a mechanism, establish significance or estimate reproducibility.

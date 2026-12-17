@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import logging
+import math
 from dataclasses import asdict, dataclass
 from itertools import combinations
 
 import numpy as np
 from scipy.stats import rankdata
 
+from .design import validate_plate
 from .io import DESCRIPTORS, SHAPES, Plate, numeric
 
 LOG = logging.getLogger(__name__)
@@ -30,6 +32,7 @@ class Policy:
         """Reject impossible thresholds before reading a study."""
         if (
             not np.isfinite(list(asdict(self).values())).all()
+            or not isinstance(self.min_dmso, int)
             or self.min_dmso < 2
             or self.z_limit > 1
             or not 0 < self.low_fraction < 1
@@ -42,7 +45,7 @@ def describe(*, values: list) -> dict:
     """Summarise finite values using the sample SD and an unscaled median absolute deviation."""
     array = np.asarray([x for x in values if x is not None], dtype=float)
     median = float(np.median(array)) if array.size else None
-    mean = float(array.mean()) if array.size else None
+    mean = math.fsum(array) / len(array) if array.size else None
     sd = float(array.std(ddof=1)) if array.size > 1 else None
     return dict(
         n=len(array),
@@ -102,6 +105,7 @@ def plate_qc(*, plate: Plate, policy: Policy, audit: list[dict]) -> tuple[dict, 
     Returns:
         QC record, all physical wells and spatial summary records.
     """
+    validate_plate(plate=plate, min_dmso=policy.min_dmso)
     height, width = SHAPES[len(plate.layout)]
     rows = []
     for well, (token, cell) in plate.read.values.items():
@@ -117,6 +121,8 @@ def plate_qc(*, plate: Plate, policy: Policy, audit: list[dict]) -> tuple[dict, 
                 group=plate.group,
                 unit=plate.unit,
                 pair=plate.pair,
+                repeat_type=plate.repeat_type,
+                randomised=plate.randomised,
                 **plate.layout[well],
                 row=well[0],
                 column=c,
@@ -134,13 +140,13 @@ def plate_qc(*, plate: Plate, policy: Policy, audit: list[dict]) -> tuple[dict, 
     v = describe(values=[w["raw"] for w in vehicle])
     pos = describe(values=[w["raw"] for w in positive])
     warnings = []
-    denominator = None
-    if not vehicle:
-        warnings.append("DMSO positions unassigned")
-    elif v["n"] < policy.min_dmso or v["mean"] <= 0:
-        warnings.append("Insufficient DMSO wells or non-positive mean")
-    else:
-        denominator = v["mean"]
+    if plate.repeat_type == "assumed_biological":
+        warnings.append("n1 and n2 assumed biological replicates")
+    if plate.randomised == "unknown":
+        warnings.append("Randomisation unknown. Assumed non-randomised")
+    elif plate.randomised == "no":
+        warnings.append("Non-randomised design")
+    denominator = v["mean"]
     if len(vehicle) != v["n"] or any(w["flags"] for w in vehicle):
         warnings.append("Check invalid or non-positive DMSO readings")
     if v["cv_pct"] is not None and v["cv_pct"] > policy.cv_limit:
@@ -198,13 +204,7 @@ def plate_qc(*, plate: Plate, policy: Policy, audit: list[dict]) -> tuple[dict, 
     flagged = sum(bool(w["flags"]) for w in rows)
     if flagged:
         warnings.append(f"{flagged} flagged")
-    if any(w["role"] == "unassigned" for w in rows) and vehicle:
-        warnings.append("Partial map")
-    status = (
-        ("raw only" if not vehicle else "blocked")
-        if not denominator
-        else ("review" if warnings else "ready")
-    )
+    status = "review" if warnings else "ready"
     summary = dict(
         plate_id=plate.plate_id,
         assay=plate.assay,
@@ -238,7 +238,8 @@ def plate_qc(*, plate: Plate, policy: Policy, audit: list[dict]) -> tuple[dict, 
         z_prime=z_prime,
         denominator=denominator,
     )
-    LOG.info(
+    LOG.log(
+        logging.WARNING if warnings else logging.INFO,
         "%s | %s | %d of %d valid | %s",
         plate.plate_id,
         status,
